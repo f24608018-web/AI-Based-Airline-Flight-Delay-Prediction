@@ -2,132 +2,145 @@
 
 **Project:** AI-Based Airline Flight Delay Prediction  
 **Module:** Assignment 3 — Independent Empirical Analysis  
-**Author:** Person 2 (`person2-analysis-docs`)  
+**Author:** Person 2 (`person2-analysis-docs`, updated to full 12-month 2025 directory run)  
 **Standard Delay Definition:** `ArrDelay >= 15` (U.S. DOT / BTS On-Time Performance Rule)  
-**Source Data Executed:** `data/raw/bts_2025_01.csv` (January 2025 BTS Prezipped On-Time Performance)
+**Source Data Executed:** Full-year 2025 `data/raw/bts_2025_01.csv`–`bts_2025_12.csv` (`7,001,619` rows) alongside Person 2's initial January 2025 single-month winter validation benchmark (`bts_2025_01.csv`, `539,747` rows)
 
 ---
 
 ## 1. Execution Summary & Data Scope
 
-Both automated Python CLI pipelines were executed directly against the downloaded January 2025 BTS dataset (`data/raw/`):
+Both automated Python CLI pipelines were executed directly against the 2025 BTS dataset (`data/raw/`):
 
-- **Profiling Command:** `python src/data_profile.py --data data/raw`
-- **Analysis & Charting Command:** `python src/delay_analysis.py --data data/raw --fig-dir reports/figures`
+- **Single-Month Benchmark Profiling:** `python src/data_profile.py --data data/raw/bts_2025_01.csv`
+- **Full-Year Analysis & 12-Month Charting:** `python src/delay_analysis.py --data data/raw --fig-dir reports/figures`
 
-| Metric | Value | Notes |
-| :--- | ---: | :--- |
-| **Source File(s)** | `bts_2025_01.csv` | January 2025 (`FlightDate`: `2025-01-01` to `2025-01-31`) |
-| **Raw Dimensions** | `539,747` rows × `110` cols | `857.02 MB` in-memory; includes trailing empty `Unnamed: 109` column |
-| **Exact Full-Row Duplicates** | `0` (`0.00%`) | No identical rows detected |
-| **Flight-Key Duplicates** | `118` (`0.02%`) | Key: `[FlightDate, Reporting_Airline, Origin, Dest, CRSDepTime]` |
-| **Excluded Null `ArrDelay` Rows** | `17,478` (`3.24%`) | `16,312` `Cancelled == 1` + `1,166` `Diverted == 1` (`0` unexplained) |
-| **Valid Completed Flights** | `522,269` (`96.76%`) | Denominator for all `ArrDelay >= 15` metrics |
+| Metric | Full-Year 2025 (`data/raw/`) | Jan 2025 Winter Benchmark (`bts_2025_01.csv`) | Notes |
+| :--- | ---: | ---: | :--- |
+| **Source File(s)** | 12 CSVs (`bts_2025_01..12.csv`) | `bts_2025_01.csv` | `2025-01-01` to `2025-12-31` (`352` airports, `14` carriers) |
+| **Raw Dimensions** | `7,001,619` rows × `110` cols | `539,747` rows × `110` cols | Includes trailing empty `Unnamed: 109` column |
+| **Exact Full-Row Duplicates** | `4` (`0.0001%`) | `0` (`0.00%`) | Audited across all columns |
+| **Flight-Key Duplicates** | `2,656` (`0.04%`) | `118` (`0.02%`) | Key: `[FlightDate, Reporting_Airline, Origin, Dest, CRSDepTime]` |
+| **Excluded Null `ArrDelay` Rows** | `122,135` (`1.74%`) | `17,478` (`3.24%`) | Full year: `102,876` Cancelled + `19,258` Diverted + `1` telemetry gap |
+| **Valid Completed Flights** | **`6,879,484`** (`98.26%`) | **`522,269`** (`96.76%`) | Denominator for all `ArrDelay >= 15` metrics |
 
 ---
 
 ## 2. Overall Delay Incidence & Severity (`ArrDelay >= 15`)
 
-Across the **522,269** completed January 2025 flights:
+Across all **6,879,484** completed flights in full-year 2025 (and **522,269** in the January 2025 single-month benchmark):
 
-- **Delayed Flights (`ArrDelay >= 15`):** `98,130` (**`18.79%`**)
-- **On-Time Flights (`ArrDelay < 15`):** `424,139` (**`81.21%`**)
-- **Mean Arrival Delay (All Completed Flights):** **`3.76 min`** (median `-8.00 min`, IQR `-18.00` to `7.00 min`, min `-87.00 min`, max `3,282.00 min`)
-- **Mean Arrival Delay (Delayed Flights Only):** **`70.76 min`**
+- **Delayed Flights (`ArrDelay >= 15`):** **`1,534,638` (`22.31%`)** full year | `98,130` (`18.79%`) Jan benchmark
+- **On-Time Flights (`ArrDelay < 15`):** **`5,344,846` (`77.69%`)** full year | `424,139` (`81.21%`) Jan benchmark
+- **Mean Arrival Delay (All Completed Flights):** **`8.50 min`** full year (median `-6.00 min`, IQR `26.00 min`) | `3.76 min` Jan benchmark (median `-8.00 min`)
+- **Mean Arrival Delay (Delayed Flights Only):** **`72.94 min`** full year | `70.76 min` Jan benchmark
 
-### Post-Hoc Delay-Cause Attribution (`ArrDelay >= 15`, `n = 98,130`)
-Among delayed flights where BTS causal durations are populated:
-- **`CarrierDelay`:** `25.59 min` mean (`36.2%` of delayed minutes)
-- **`LateAircraftDelay`:** `24.57 min` mean (`34.7%` of delayed minutes)
-- **`NASDelay`:** `14.08 min` mean (`19.9%` of delayed minutes)
-- **`WeatherDelay`:** `6.42 min` mean (`9.1%` of delayed minutes)
-- **`SecurityDelay`:** `0.11 min` mean (`0.2%` of delayed minutes)
+### Post-Hoc Delay-Cause Attribution (`ArrDelay >= 15`, Full-Year `n = 1,534,638`)
+Among delayed flights across full-year 2025 where BTS causal durations are populated:
+- **`LateAircraftDelay`:** `28.58 min` mean (`39.19%` of delayed minutes)
+- **`CarrierDelay`:** `23.67 min` mean (`32.45%` of delayed minutes)
+- **`NASDelay`:** `15.95 min` mean (`21.87%` of delayed minutes)
+- **`WeatherDelay`:** `4.63 min` mean (`6.35%` of delayed minutes)
+- **`SecurityDelay`:** `0.10 min` mean (`0.14%` of delayed minutes)
 
-**Key Observation:** Nearly **71%** of average delay minutes on delayed flights come from carrier-side operations (`CarrierDelay`) and rotational aircraft propagation (`LateAircraftDelay`), while severe `ArrDelay` right-skewness pushes the delayed mean (`70.76 min`) dramatically higher than the overall median (`-8.00 min`).
+*(In the January 2025 single-month benchmark, `n = 98,130` delayed flights averaged `25.59 min` Carrier, `24.57 min` Late Aircraft, `14.08 min` NAS, `6.42 min` Weather, and `0.11 min` Security delay.)*
+
+**Key Observation:** Over **71%** of delay minutes across 2025 stem from rotational aircraft propagation (`LateAircraftDelay`) and carrier-side operations (`CarrierDelay`), while extreme right-skewness pushes the delayed mean (`72.94 min`) dramatically above the overall median (`-6.00 min`).
 
 ---
 
-## 3. Carrier-Level Performance (`Reporting_Airline`)
+## 3. Carrier-Level Performance (`Reporting_Airline`, Full-Year 2025)
 
-14 reporting carriers operated in January 2025, with delay rates ranging from **`13.55%`** (`HA`) to **`25.98%`** (`F9`)—nearly a 2x spread around the `18.79%` national average.
+All 14 reporting carriers operated across 2025, with delay rates ranging from **`17.28%`** (`HA`) to **`27.91%`** (`F9`) around the **`22.31%`** national average.
 
 ![Delayed Flight Percentage by Airline](figures/delayed_flights_by_airline.png)
 
 | Carrier | Completed Flights | Delayed (`ArrDelay >= 15`) | Delay % | Avg Arr Delay (min) |
 | :--- | ---: | ---: | ---: | ---: |
-| `F9` | 15,110 | 3,925 | 25.98% | 10.82 |
-| `OH` | 19,151 | 4,880 | 25.48% | 14.14 |
-| `B6` | 17,558 | 4,294 | 24.46% | 5.81 |
-| `G4` | 9,206 | 2,183 | 23.71% | 9.54 |
-| `OO` | 63,502 | 13,261 | 20.88% | 7.94 |
-| `DL` | 74,025 | 14,302 | 19.32% | 5.22 |
-| `AA` | 72,082 | 13,860 | 19.23% | 5.57 |
-| `MQ` | 20,831 | 3,839 | 18.43% | 4.81 |
-| `NK` | 16,946 | 3,064 | 18.08% | 0.65 |
-| `UA` | 60,668 | 10,694 | 17.63% | 1.29 |
-| `AS` | 17,847 | 3,137 | 17.58% | -0.12 |
-| `YX` | 26,683 | 4,274 | 16.02% | -2.29 |
-| `WN` | 102,120 | 15,531 | 15.21% | -1.17 |
-| `HA` | 6,540 | 886 | 13.55% | 6.04 |
+| `F9` | 194,192 | 54,202 | 27.91% | 14.84 |
+| `OH` | 236,682 | 65,158 | 27.53% | 17.32 |
+| `B6` | 226,703 | 59,288 | 26.15% | 10.95 |
+| `AA` | 952,841 | 244,989 | 25.71% | 13.69 |
+| `G4` | 129,892 | 32,428 | 24.97% | 13.01 |
+| `AS` | 241,927 | 55,887 | 23.10% | 4.80 |
+| `YX` | 334,043 | 71,857 | 21.51% | 6.39 |
+| `UA` | 786,377 | 168,815 | 21.47% | 7.31 |
+| `NK` | 191,191 | 40,931 | 21.41% | 6.60 |
+| `WN` | 1,376,837 | 294,575 | 21.40% | 6.05 |
+| `MQ` | 291,835 | 61,400 | 21.04% | 6.24 |
+| `OO` | 825,202 | 170,996 | 20.72% | 9.15 |
+| `DL` | 1,012,427 | 200,402 | 19.79% | 5.69 |
+| `HA` | 79,335 | 13,710 | 17.28% | 6.78 |
 
 **Key Observations:**
-- Ultra-low-cost and regional operators (`F9`, `OH`, `B6`, `G4`, `OO`) experienced the highest delay rates (`20.88%`–`25.98%`) and positive average arrival delays (`5.81`–`14.14 min`).
-- Among the four largest carriers (`WN`, `DL`, `AA`, `UA`), `WN` recorded the lowest delay percentage (`15.21%` across `102,120` flights, average `-1.17 min`), whereas `DL` (`19.32%`) and `AA` (`19.23%`) hovered slightly above the `18.79%` overall average.
-- `YX` (`-2.29 min`), `WN` (`-1.17 min`), and `AS` (`-0.12 min`) posted negative mean arrival delays overall despite `15.21%`–`17.58%` delayed shares, reflecting substantial early-arrival buffers on non-delayed flights.
+- Ultra-low-cost and regional carriers (`F9`: `27.91%`, `OH`: `27.53%`, `B6`: `26.15%`, `G4`: `24.97%`) and `AA` (`25.71%`) posted the highest delay rates and highest mean arrival delays (`10.95`–`17.32 min`).
+- Among the four largest carriers (`WN`, `DL`, `AA`, `UA`), `DL` achieved the lowest annual delay rate (`19.79%`, `5.69 min` avg), followed by `WN` (`21.40%`) and `UA` (`21.47%`), whereas `AA` sat `3.4` percentage points above the national average (`25.71%`).
+- *(In the Jan 2025 single-month winter benchmark, `F9` led at `25.98%`, `OH` at `25.48%`, and `WN` had its best winter showing at `15.21%` / `-1.17 min` mean.)*
 
 ---
 
-## 4. Diurnal / Hourly Departure Propagation (`CRSDepTime`)
+## 4. Diurnal / Hourly Departure Propagation (`CRSDepTime`, Full-Year 2025)
 
-Delay risk climbs monotonically across primary daytime operating hours (`05:00` to `20:00`), illustrating rotational delay accumulation across the day:
+Delay risk climbs sharply across primary daytime operating hours (`05:00` to `19:00`), illustrating rotational delay accumulation across the day:
 
 | Departure Hour | Completed Flights | Delayed (`ArrDelay >= 15`) | Delay % | Avg Arr Delay (min) |
 | :--- | ---: | ---: | ---: | ---: |
-| `00:00` | 564 | 62 | 10.99% | -6.98 |
-| `01:00` | 282 | 46 | 16.31% | -0.44 |
-| `02:00` | 93 | 17 | 18.28% | -0.86 |
-| `03:00` | 55 | 7 | 12.73% | 4.82 |
-| `04:00` | 25 | 6 | 24.00% | 1.44 |
-| `05:00` | 13,411 | 1,673 | 12.47% | 1.65 |
-| `06:00` | 35,230 | 4,426 | 12.56% | -1.08 |
-| `07:00` | 36,580 | 5,365 | 14.67% | 0.18 |
-| `08:00` | 37,650 | 5,847 | 15.53% | 0.12 |
-| `09:00` | 31,326 | 4,903 | 15.65% | 0.39 |
-| `10:00` | 32,059 | 5,551 | 17.31% | 1.46 |
-| `11:00` | 34,881 | 6,122 | 17.55% | 2.14 |
-| `12:00` | 32,004 | 6,050 | 18.90% | 4.24 |
-| `13:00` | 31,831 | 6,083 | 19.11% | 4.27 |
-| `14:00` | 31,835 | 6,537 | 20.53% | 5.54 |
-| `15:00` | 30,824 | 6,646 | 21.56% | 6.44 |
-| `16:00` | 30,894 | 6,805 | 22.03% | 6.91 |
-| `17:00` | 33,839 | 7,430 | 21.96% | 6.73 |
-| `18:00` | 32,430 | 7,286 | 22.47% | 7.00 |
-| `19:00` | 26,163 | 6,066 | 23.19% | 7.70 |
-| `20:00` | 22,326 | 5,245 | 23.49% | 6.60 |
-| `21:00` | 14,662 | 3,351 | 22.85% | 7.64 |
-| `22:00` | 9,671 | 2,081 | 21.52% | 7.37 |
-| `23:00` | 3,634 | 525 | 14.45% | -2.75 |
+| `00:00` | 11,076 | 1,833 | 16.55% | 0.70 |
+| `01:00` | 3,393 | 582 | 17.15% | 1.69 |
+| `02:00` | 1,299 | 271 | 20.86% | 2.43 |
+| `03:00` | 732 | 131 | 17.90% | 3.33 |
+| `04:00` | 298 | 40 | 13.42% | -5.14 |
+| `05:00` | 194,931 | 17,255 | 8.85% | -2.48 |
+| `06:00` | 474,704 | 47,738 | 10.06% | -2.08 |
+| `07:00` | 501,217 | 63,812 | 12.73% | -0.51 |
+| `08:00` | 478,909 | 69,292 | 14.47% | 0.59 |
+| `09:00` | 390,739 | 61,845 | 15.83% | 1.70 |
+| `10:00` | 427,414 | 73,759 | 17.26% | 3.06 |
+| `11:00` | 431,894 | 83,745 | 19.39% | 5.03 |
+| `12:00` | 408,051 | 86,086 | 21.10% | 7.20 |
+| `13:00` | 410,959 | 93,306 | 22.70% | 8.74 |
+| `14:00` | 397,468 | 102,431 | 25.77% | 12.21 |
+| `15:00` | 394,967 | 110,259 | 27.92% | 13.93 |
+| `16:00` | 394,921 | 117,119 | 29.66% | 15.83 |
+| `17:00` | 432,324 | 135,096 | 31.25% | 17.63 |
+| `18:00` | 408,988 | 129,918 | 31.77% | 17.76 |
+| `19:00` | 373,468 | 121,674 | 32.58% | 18.30 |
+| `20:00` | 303,871 | 96,565 | 31.78% | 16.64 |
+| `21:00` | 229,222 | 66,629 | 29.07% | 14.89 |
+| `22:00` | 153,112 | 44,165 | 28.84% | 14.52 |
+| `23:00` | 55,527 | 11,087 | 19.97% | 4.19 |
 
 **Key Observations:**
-- Early-morning originations (`05:00`–`06:00`) exhibit the lowest mainstream delay rates (`12.47%`–`12.56%`) because aircraft start fresh overnight rotations.
-- Delay rates nearly double by evening (`19:00`–`20:00` peaking at **`23.19%`–`23.49%`**), confirming that scheduled departure hour from `CRSDepTime` is a high-signal pre-departure predictor.
+- Early-morning originations (`05:00`–`06:00`) exhibit the lowest delay rates (`8.85%`–`10.06%`, negative mean arrival delays of `-2.48` to `-2.08 min`) because aircraft start fresh overnight rotations.
+- Delay rates climb **3.7×** to a `19:00` peak (**`32.58%`**, `18.30 min` mean arrival delay), confirming that scheduled departure hour from `CRSDepTime` is a high-signal pre-departure predictor.
 
 ---
 
-## 5. Monthly Coverage (`Month`)
+## 5. Monthly Coverage (`Month`, Jan–Dec 2025)
 
 ![Delayed Flight Percentage by Month](figures/delayed_flights_by_month.png)
 
 | Month | Month Name | Completed Flights | Delayed (`ArrDelay >= 15`) | Delay % | Avg Arr Delay (min) |
 | ---: | :--- | ---: | ---: | ---: | ---: |
 | 1 | Jan | 522,269 | 98,130 | 18.79% | 3.76 |
+| 2 | Feb | 496,476 | 103,102 | 20.77% | 5.72 |
+| 3 | Mar | 592,301 | 116,034 | 19.59% | 5.45 |
+| 4 | Apr | 577,730 | 113,604 | 19.66% | 5.66 |
+| 5 | May | 597,574 | 141,038 | 23.60% | 10.19 |
+| 6 | Jun | 599,472 | 169,405 | 28.26% | 15.59 |
+| 7 | Jul | 612,811 | 177,012 | 28.89% | 17.35 |
+| 8 | Aug | 593,733 | 133,920 | 22.56% | 9.24 |
+| 9 | Sep | 558,328 | 92,859 | 16.63% | 2.32 |
+| 10 | Oct | 601,570 | 122,251 | 20.32% | 5.59 |
+| 11 | Nov | 555,296 | 114,170 | 20.56% | 6.37 |
+| 12 | Dec | 571,924 | 153,113 | 26.77% | 13.04 |
 
-- Only January 2025 (`bts_2025_01.csv`) is currently present in `data/raw/`. Because `src/delay_analysis.py` accepts a directory path, adding subsequent 2025 monthly BTS CSVs to `data/raw/` and re-running the script will automatically extend this table and chart across all available months.
+- **Strong Seasonal Cycle:** Summer convective storms and peak travel drive the highest delay rates in **July (`28.89%`, `17.35 min` mean)** and **June (`28.26%`, `15.59 min` mean)**, followed by winter holiday travel in **December (`26.77%`, `13.04 min` mean)**, while **September (`16.63%`, `2.32 min` mean)** achieves the highest reliability.
 
 ---
 
 ## 6. Modeling & Data Engineering Takeaways
 
-1. **Severe Class Imbalance (`18.79%` delayed vs. `81.21%` on-time):** Downstream classifiers must use stratified/temporal validation and track ROC-AUC, PR-AUC, and calibration rather than raw accuracy.
-2. **Trailing CSV Comma & Sparse Diversion Columns:** Real 2025 BTS Prezipped CSVs contain 110 columns including a trailing empty column (`Unnamed: 109`) and sparse diversion legs (`Div2*`–`Div5*` at ~100% null). Selecting explicit pre-departure columns reduces memory from `857 MB` to under `100 MB` per month.
-3. **Cancellation Context:** `16,312` flights (`3.02%` of all scheduled flights, `87.8%` of `CancellationCode` attributed to `B` = weather: `14,327` of `16,312`) were cancelled in January 2025—reinforcing both the need to report cancellation rates separately from `ArrDelay >= 15` and the value of joining **planned NOAA weather data** in downstream modeling.
+1. **Moderate Class Imbalance (`3.48:1`; `22.31%` delayed vs. `77.69%` on-time):** Downstream classifiers must use chronological/temporal validation and track ROC-AUC, PR-AUC, F1, and probability calibration rather than raw accuracy (`77.69%` majority baseline).
+2. **Trailing CSV Comma & Sparse Diversion Columns:** Real 2025 BTS Prezipped CSVs contain 110 columns including a trailing empty column (`Unnamed: 109`) and sparse diversion legs (`Div2*`–`Div5*` at ~100% null). Selecting explicit pre-departure columns reduces memory from `857 MB` per month (`~10 GB` full year) to under `1.1 GB` across all 12 months.
+3. **Cancellation Context:** Across 2025, `102,876` flights (`1.47%` of all scheduled flights, with `63,404` or `61.63%` coded `B` = weather) were cancelled—peaking at `3.02%` (`16,312` flights, `87.83%` weather) in January—reinforcing both the need to report cancellation rates separately from `ArrDelay >= 15` and the value of joining **planned NOAA weather data** in downstream modeling.

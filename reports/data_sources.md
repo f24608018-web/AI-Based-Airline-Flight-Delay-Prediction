@@ -10,7 +10,7 @@
 ## 1. Downloaded Primary Source: 2025 BTS Prezipped On-Time Performance Dataset
 
 ### 1.1 Provenance, Authority & Local Availability
-- **Status:** **Downloaded and active** in `data/raw/` (`bts_2025_01.csv`, `243.18 MB` on disk, `539,747` flight records covering January 2025).
+- **Status:** **Downloaded and active** in `data/raw/` (`bts_2025_01.csv`–`bts_2025_12.csv`, **12 monthly files**, **2.95 GiB / 3.17 GB** total on disk, **7,001,619** flight records covering full-year 2025 from `2025-01-01` to `2025-12-31`; initially benchmarked on `bts_2025_01.csv` with `539,747` rows).
 - **Publisher:** U.S. Department of Transportation (DOT), Bureau of Transportation Statistics (BTS), distributed via the TranStats *Reporting Carrier On-Time Performance (1987–present)* Prezipped archive.
 - **Regulatory Mandate:** Under **14 CFR Part 234**, qualifying U.S. air carriers (carriers accounting for at least 0.5% of total domestic scheduled-service passenger revenues, along with voluntary reporting partners) are legally required to submit monthly flight-by-flight on-time performance records to BTS.
 - **Authority:** Serves as the official federal benchmark for domestic aviation punctuality, Air Travel Consumer Reports, and empirical delay research.
@@ -22,9 +22,9 @@ The downloaded 2025 BTS Prezipped CSV contains **110 raw columns** (109 populate
 | :--- | :--- | :--- | :--- | :--- |
 | `FlightDate` | `FL_DATE` | Date (`YYYY-MM-DD`) | Scheduled flight departure date in local origin time | Temporal key & flight-key duplicate audit |
 | `Month` | `MONTH` | Integer (`1`–`12`) | Calendar month of `FlightDate` | Seasonal / monthly trend grouping |
-| `Reporting_Airline` | `OP_UNIQUE_CARRIER` | String (IATA code) | Unique reporting carrier code (14 carriers in Jan 2025, e.g., `AA`, `AS`, `B6`, `DL`, `F9`, `G4`, `HA`, `MQ`, `NK`, `OH`, `OO`, `UA`, `WN`, `YX`) | Carrier-level delay comparison |
-| `Origin` | `ORIGIN` | String (3-letter IATA) | Origin airport code (329 airports in Jan 2025, e.g., `JFK`, `DFW`, `ORD`) | Hub / route grouping & planned weather join key |
-| `Dest` | `DEST` | String (3-letter IATA) | Destination airport code (329 airports in Jan 2025) | Route grouping & planned arrival weather join key |
+| `Reporting_Airline` | `OP_UNIQUE_CARRIER` | String (IATA code) | Unique reporting carrier code (14 carriers across 2025, e.g., `AA`, `AS`, `B6`, `DL`, `F9`, `G4`, `HA`, `MQ`, `NK`, `OH`, `OO`, `UA`, `WN`, `YX`) | Carrier-level delay comparison |
+| `Origin` | `ORIGIN` | String (3-letter IATA) | Origin airport code (352 airports across 2025; 329 in Jan 2025, e.g., `JFK`, `DFW`, `ORD`) | Hub / route grouping & planned weather join key |
+| `Dest` | `DEST` | String (3-letter IATA) | Destination airport code (352 airports across 2025; 329 in Jan 2025) | Route grouping & planned arrival weather join key |
 | `CRSDepTime` | `CRS_DEP_TIME` | Integer / `HHMM` | Scheduled local departure time (24h clock, e.g., `659` = 06:59, `1725` = 17:25) | Derived local departure hour (`0`–`23`) |
 | `DepDelay` | `DEP_DELAY` | Float (minutes) | Difference between actual and scheduled departure time (negative = early departure; null if cancelled) | Diagnostic departure vs. arrival correlation |
 | `ArrDelay` | `ARR_DELAY` | Float (minutes) | Difference between actual and scheduled arrival time (negative = early arrival; null if cancelled/diverted) | **Primary target source (`ArrDelay >= 15`)** |
@@ -34,8 +34,8 @@ The downloaded 2025 BTS Prezipped CSV contains **110 raw columns** (109 populate
 
 #### Additional Notable Fields Present in the 2025 BTS Prezipped Extract
 - **Official Indicator Flags:** `ArrDel15` (matches `ArrDelay >= 15` on completed flights) and `DepDel15` (`DepDelay >= 15`), plus `DepTimeBlk` / `ArrTimeBlk` hourly time blocks and `CRSElapsedTime`.
-- **Cancellation Reason (`CancellationCode`):** Categorizes cancelled flights (`16,312` in Jan 2025), where `'A'` = Carrier, `'B'` = Weather (`14,327` in Jan 2025), `'C'` = National Air System, `'D'` = Security.
-- **Post-Hoc Delay-Cause Attribution Fields:** Populated for flights meeting **`ArrDelay >= 15`** (`98,130` flights in Jan 2025):
+- **Cancellation Reason (`CancellationCode`):** Categorizes cancelled flights (`102,876` across full-year 2025; `16,312` in Jan 2025), where `'A'` = Carrier, `'B'` = Weather (`63,404` across 2025; `14,327` in Jan 2025), `'C'` = National Air System, `'D'` = Security.
+- **Post-Hoc Delay-Cause Attribution Fields:** Populated for flights meeting **`ArrDelay >= 15`** (`1,534,638` flights across 2025; `98,130` in Jan 2025):
   - `CarrierDelay`: Delay within the air carrier's control (maintenance, crew, aircraft cleaning, baggage, fueling).
   - `WeatherDelay`: Extreme or hazardous meteorological conditions preventing safe operation.
   - `NASDelay`: National Airspace System delays (ATC flow control, non-extreme weather reducing airport capacity, traffic volume).
@@ -49,15 +49,15 @@ The downloaded 2025 BTS Prezipped CSV contains **110 raw columns** (109 populate
 - **`IS_DELAYED`:** `1` if `ArrDelay >= 15`, `0` if `ArrDelay < 15` (evaluated strictly on completed flights where `Cancelled == 0`, `Diverted == 0`, and `ArrDelay` is non-null).
 
 ### 1.3 Suitability for Delay Analysis & Modeling
-- **Census-Level Domestic Coverage:** `539,747` records in a single month (January 2025) across `14` reporting carriers and `329` airports, providing high statistical power across carriers and departure hours.
+- **Census-Level Domestic Coverage:** **7,001,619** records across all 12 months of 2025 (`504,884`–`631,428` per month) spanning **14** reporting carriers and **352** airports (`539,747` rows / `329` airports in the Jan 2025 single-month benchmark), providing high statistical power across carriers, departure hours, and seasons.
 - **Standardized Federal Target:** Directly supports the official `ArrDelay >= 15` binary definition and continuous `ArrDelay` severity modeling.
 - **Rich Operational Keys:** Preserves carrier, origin/destination, and scheduled time keys needed both for exploratory propagation analysis and for downstream joins with planned external weather datasets.
 
-### 1.4 Known Limitations (Verified on January 2025 Extract)
+### 1.4 Known Limitations (Verified on Full-Year & January 2025 Extracts)
 1. **Reporting Lag:** Monthly BTS TranStats files are published roughly 1–2 months after operations conclude, limiting real-time streaming use cases without supplementary live feeds.
-2. **Trailing Empty CSV Column & Wide Footprint:** Prezipped BTS CSVs terminate lines with a trailing comma (`Unnamed: 109`, 100% null) and include 110 columns (`857.02 MB` in-memory for 1 month), requiring `usecols` filtering for efficient analytics.
-3. **Structurally Missing Delay Values:** In January 2025, `17,478` records (`3.24%`) have null `ArrDelay`—`16,312` linked to `Cancelled == 1` and `1,166` linked to `Diverted == 1` (`0` unexplained)—requiring explicit separation so completion bias does not mask operational disruptions.
-4. **Composite Flight-Key Collisions:** Profiling detected `0` exact full-row duplicates in January 2025, but `118` (`0.02%`) composite key collisions on `[FlightDate, Reporting_Airline, Origin, Dest, CRSDepTime]` (e.g., codeshare/flight-number edge cases), requiring careful deduplication checks when joining external tables.
+2. **Trailing Empty CSV Column & Wide Footprint:** Prezipped BTS CSVs terminate lines with a trailing comma (`Unnamed: 109`, 100% null) and include 110 columns (`857.02 MB` in-memory for 1 month; ~10 GB if all 12 months are loaded unfiltered), requiring `usecols` filtering for efficient analytics.
+3. **Structurally Missing Delay Values:** Across full-year 2025, `122,135` records (`1.74%`) have null `ArrDelay`—`102,876` linked to `Cancelled == 1`, `19,258` linked to `Diverted == 1`, and `1` telemetry-missing completed flight (`17,478` / `3.24%` in the Jan 2025 benchmark: `16,312` cancelled + `1,166` diverted)—requiring explicit separation so completion bias does not mask operational disruptions.
+4. **Composite Flight-Key Collisions:** Profiling across all 12 months detected `4` exact full-row duplicates and `2,656` (`0.04%`) composite key collisions on `[FlightDate, Reporting_Airline, Origin, Dest, CRSDepTime]` (`0` exact and `118` / `0.02%` key collisions in Jan 2025), requiring careful deduplication checks when joining external tables.
 5. **Local Time Representation Without Offsets:** `CRSDepTime` is recorded in local airport `HHMM` format rather than UTC timestamps; cross-timezone calculations and external weather joins require mapping `Origin`/`Dest` codes to IANA time zones.
 6. **Absence of Direct Meteorological Measurements:** BTS `WeatherDelay` captures only severe carrier-attributed weather minutes and omits continuous environmental variables (wind gusts, ceiling, visibility, precipitation intensity) that trigger `NASDelay` and weather-driven cancellations (`CancellationCode == 'B'`).
 

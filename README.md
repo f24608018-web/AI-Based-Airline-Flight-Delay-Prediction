@@ -9,8 +9,8 @@ An end-to-end Data Science & Machine Learning project analyzing U.S. commercial 
 This repository is part of an integrated **3-course academic project** spanning **Data Science (DS)**, **Machine Learning / AI Modeling**, and **Software Engineering / Deployment**.
 
 Within the **Data Science (Assignment 3)** scope, our team focuses on:
-- **Exploratory Data Analysis & Data Quality Auditing:** Inspecting the downloaded January 2025 BTS Prezipped dataset (`data/raw/bts_2025_01.csv`, `539,747` rows × `110` columns), verifying missingness (`Cancelled` / `Diverted` null `ArrDelay` semantics), checking duplicates, and quantifying delay incidence (`18.79%`) across airlines, departure hours, and months.
-- **Reproducible CLI Pipelines:** Standalone Python scripts (`src/data_profile.py` and `src/delay_analysis.py`) supporting both single CSVs and multi-file directories (`data/raw/`), with automatic schema compatibility for both real 2025 BTS CamelCase columns (`ArrDelay`, `Reporting_Airline`, `CRSDepTime`, etc.) and the synthetic uppercase test fixture (`data/sample/sample_flights.csv`).
+- **Exploratory Data Analysis & Data Quality Auditing:** Inspecting the full-year 2025 BTS Prezipped dataset (`data/raw/bts_2025_01.csv`–`bts_2025_12.csv`, `7,001,619` rows × `110` columns; `6,879,484` completed flights across `352` airports and `14` carriers), verifying structural missingness (`102,876` Cancelled / `19,258` Diverted), checking duplicates, and quantifying moderate class imbalance (`3.48:1`; `22.31%` delayed vs. `77.69%` on-time) across airlines, departure hours, and months.
+- **Reproducible CLI Pipelines:** Standalone Python scripts (`src/data_profile.py` and `src/delay_analysis.py`) supporting both single-month CSVs (validated on January 2025: `539,747` rows, `18.79%` delayed) and multi-file directories (`data/raw/`), with automatic schema compatibility for both real 2025 BTS CamelCase columns (`ArrDelay`, `Reporting_Airline`, `CRSDepTime`, etc.) and the synthetic uppercase test fixture (`data/sample/sample_flights.csv`).
 - **Foundational Modeling Readiness:** Formal problem formulation, stakeholder and ethical/bias analysis, data source documentation (distinguishing active 2025 BTS data from planned NOAA weather integration), and leakage-free feature separation to prepare for downstream AI delay prediction models.
 
 ---
@@ -20,7 +20,8 @@ Within the **Data Science (Assignment 3)** scope, our team focuses on:
 ```text
 AI-Based-Airline-Flight-Delay-Prediction/
 ├── data/
-│   ├── raw/                             # Local BTS CSVs (gitignored, e.g., bts_2025_01.csv)
+│   ├── raw/                             # Local 2025 BTS CSVs (gitignored, bts_2025_01..12.csv)
+│   ├── processed/                       # Cleaned / engineered feature tables (gitignored)
 │   └── sample/
 │       └── sample_flights.csv           # 30-row synthetic fixture for fast CLI verification
 ├── notebooks/
@@ -78,7 +79,7 @@ Requires **Python 3.10+**.
 
 4. *(Optional)* Register the virtual environment kernel for Jupyter:
    ```bash
-   python -m ipykernel install --user --name flight-delay-env
+   python -m ipykernel install --user --name flight-delay-ds --display-name "Python (flight-delay-ds)"
    ```
 
 ---
@@ -121,6 +122,7 @@ Run in order:
 
 - **[Problem Formulation](reports/problem_formulation.md)** — Problem statement, Assignment 3 & modeling objectives, operational assumptions (`ArrDelay >= 15`), constraints, and success criteria.
 - **[Stakeholder & Ethics Analysis](reports/stakeholder_analysis.md)** — Airline/airport/passenger/regulator mapping, competing interests matrix, geographic confounding, and cancellation exclusion bias.
-- **[Data Sources & Schema](reports/data_sources.md)** — Downloaded January 2025 BTS Prezipped schema, leakage boundaries, planned NOAA weather integration, and synthetic test fixture notes.
-- **[Data Quality Report](reports/data_quality_report.md)** — Structural inspection and data quality findings for `data/raw/bts_2025_01.csv`.
-- **[Additional Exploratory Analysis](reports/additional_analysis.md)** — Independent 2025 BTS empirical metrics (`522,269` completed flights, `18.79%` delayed) and carrier/hourly/monthly tables.
+- **[Data Sources & Schema](reports/data_sources.md)** — Full-year 2025 BTS Prezipped schema (`7,001,619` rows), leakage boundaries, planned NOAA weather integration, and synthetic test fixture notes.
+- **[Data Quality Report](reports/data_quality_report.md)** — Comprehensive data quality audit across all 12 monthly 2025 BTS files (`bts_2025_01.csv`–`bts_2025_12.csv`, `7,001,619` rows).
+- **[Additional Exploratory Analysis](reports/additional_analysis.md)** — Full-year 2025 (`6,879,484` completed flights, `22.31%` delayed) and January 2025 single-month benchmark (`522,269` completed flights, `18.79%` delayed) CLI metrics and carrier/hourly/monthly tables.
+- **[Assignment 3 Final Report](reports/Assignment_3_Final_Report.md)** — Submission-ready consolidated Assignment 3 report (also exported as `.docx` and `.pdf`).

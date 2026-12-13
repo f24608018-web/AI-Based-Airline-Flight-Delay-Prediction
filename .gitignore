@@ -1,0 +1,16 @@
+# Raw and processed datasets
+data/raw/*.csv
+data/processed/*.csv
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# macOS metadata files
+.DS_Store

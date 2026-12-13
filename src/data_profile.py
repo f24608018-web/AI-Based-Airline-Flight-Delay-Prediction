@@ -1,7 +1,8 @@
 """Automated dataset profiling CLI for U.S. airline flight delay CSV files.
 
-Profiles dimensions, schema, missing values (including cancellation/diversion links),
-duplicate records, descriptive statistics, and an ARR_DELAY >= 15 sanity check.
+Accepts either a single CSV file or a directory of monthly CSV files, and
+automatically supports both real 2025 BTS Prezipped CamelCase column names and
+uppercase sample CSV column names.
 """
 
 from __future__ import annotations
@@ -16,12 +17,16 @@ import pandas as pd
 
 DELAY_THRESHOLD_MINUTES = 15.0
 DEFAULT_DATA_PATH = Path("data/sample/sample_flights.csv")
-FLIGHT_KEY_COLUMNS = (
-    "FL_DATE",
-    "OP_UNIQUE_CARRIER",
-    "ORIGIN",
-    "DEST",
-    "CRS_DEP_TIME",
+
+ARR_DELAY_ALIASES = ("ArrDelay", "ARR_DELAY")
+CANCELLED_ALIASES = ("Cancelled", "CANCELLED")
+DIVERTED_ALIASES = ("Diverted", "DIVERTED")
+FLIGHT_KEY_ALIAS_GROUPS = (
+    ("FlightDate", "FL_DATE"),
+    ("Reporting_Airline", "OP_UNIQUE_CARRIER"),
+    ("Origin", "ORIGIN"),
+    ("Dest", "DEST"),
+    ("CRSDepTime", "CRS_DEP_TIME"),
 )
 
 
@@ -29,15 +34,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments for the flight dataset profiler."""
     parser = argparse.ArgumentParser(
         description=(
-            "Profile a BTS-formatted flight dataset CSV and verify the "
-            "official DOT ARR_DELAY >= 15 delay definition."
+            "Profile a BTS-formatted flight dataset CSV (file or directory) and "
+            "verify the official DOT ARR_DELAY >= 15 delay definition."
         )
     )
     parser.add_argument(
         "--data",
         type=Path,
         default=DEFAULT_DATA_PATH,
-        help=f"Path to input flight CSV file (default: {DEFAULT_DATA_PATH}).",
+        help=(
+            "Path to a flight CSV file or a directory containing CSV files "
+            f"(default: {DEFAULT_DATA_PATH})."
+        ),
     )
     parser.add_argument(
         "--output",
@@ -48,11 +56,38 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def load_dataset(data_path: Path) -> pd.DataFrame:
-    """Load the flight dataset from CSV, raising FileNotFoundError if absent."""
-    if not data_path.is_file():
-        raise FileNotFoundError(f"Input dataset not found: {data_path}")
-    return pd.read_csv(data_path)
+def resolve_csv_files(data_path: Path) -> list[Path]:
+    """Resolve a CSV file path or directory path into a sorted list of CSV files."""
+    if not data_path.exists():
+        raise FileNotFoundError(f"Input path not found: {data_path}")
+    if data_path.is_file():
+        return [data_path]
+    if data_path.is_dir():
+        csv_files = sorted(
+            p for p in data_path.iterdir() if p.is_file() and p.suffix.lower() == ".csv"
+        )
+        if not csv_files:
+            raise FileNotFoundError(
+                f"No CSV files found in directory: {data_path}"
+            )
+        return csv_files
+    raise FileNotFoundError(f"Unsupported input path type: {data_path}")
+
+
+def load_dataset(data_path: Path) -> tuple[pd.DataFrame, list[Path]]:
+    """Load a single CSV or concatenate all CSVs in a directory."""
+    csv_files = resolve_csv_files(data_path)
+    frames = [pd.read_csv(path, low_memory=False) for path in csv_files]
+    df = frames[0] if len(frames) == 1 else pd.concat(frames, ignore_index=True)
+    return df, csv_files
+
+
+def _find_column(df: pd.DataFrame, aliases: Sequence[str]) -> str | None:
+    """Return the first matching column name from aliases, or None."""
+    for name in aliases:
+        if name in df.columns:
+            return name
+    return None
 
 
 def _section_header(title: str) -> list[str]:
@@ -61,14 +96,18 @@ def _section_header(title: str) -> list[str]:
     return [bar, title, bar]
 
 
-def format_dimensions(df: pd.DataFrame, data_path: Path) -> list[str]:
-    """Summarize row count, column count, and approximate memory footprint."""
+def format_dimensions(
+    df: pd.DataFrame, data_path: Path, csv_files: list[Path]
+) -> list[str]:
+    """Summarize row count, column count, source files, and memory footprint."""
     row_count, col_count = df.shape
     memory_mb = df.memory_usage(deep=True).sum() / (1024**2)
+    file_names = ", ".join(p.name for p in csv_files)
     lines = _section_header("1. DATASET DIMENSIONS")
     lines.extend(
         [
-            f"Source File      : {data_path.as_posix()}",
+            f"Source Path      : {data_path.as_posix()}",
+            f"CSV Files Loaded : {len(csv_files)} ({file_names})",
             f"Total Rows       : {row_count:,}",
             f"Total Columns    : {col_count:,}",
             f"Memory Footprint : {memory_mb:.4f} MB",
@@ -104,7 +143,7 @@ def format_schema(df: pd.DataFrame) -> list[str]:
 
 
 def format_missing_audit(df: pd.DataFrame) -> list[str]:
-    """Audit missing values per column and explain cancelled/diverted ARR_DELAY nulls."""
+    """Audit missing values per column and explain cancelled/diverted ArrDelay nulls."""
     lines = _section_header("3. MISSING VALUE AUDIT")
     total_rows = len(df)
     missing_counts = df.isna().sum()
@@ -125,34 +164,38 @@ def format_missing_audit(df: pd.DataFrame) -> list[str]:
     )
     lines.append(audit_df.to_string(index=False))
 
-    if "ARR_DELAY" in df.columns:
-        arr_missing_mask = df["ARR_DELAY"].isna()
+    arr_col = _find_column(df, ARR_DELAY_ALIASES)
+    if arr_col is not None:
+        arr_missing_mask = df[arr_col].isna()
         arr_missing_total = int(arr_missing_mask.sum())
         lines.append("")
-        lines.append(f"ARR_DELAY Missing Breakdown (Total: {arr_missing_total:,}):")
+        lines.append(f"{arr_col} Missing Breakdown (Total: {arr_missing_total:,}):")
+
+        cancelled_col = _find_column(df, CANCELLED_ALIASES)
+        diverted_col = _find_column(df, DIVERTED_ALIASES)
 
         cancelled_mask = (
-            df["CANCELLED"].fillna(0) == 1
-            if "CANCELLED" in df.columns
+            df[cancelled_col].fillna(0) == 1
+            if cancelled_col is not None
             else pd.Series(False, index=df.index)
         )
         diverted_mask = (
-            df["DIVERTED"].fillna(0) == 1
-            if "DIVERTED" in df.columns
+            df[diverted_col].fillna(0) == 1
+            if diverted_col is not None
             else pd.Series(False, index=df.index)
         )
 
-        if "CANCELLED" in df.columns:
+        if cancelled_col is not None:
             cancelled_missing = int((arr_missing_mask & cancelled_mask).sum())
             lines.append(
-                f"  - Linked to CANCELLED == 1 : {cancelled_missing:,}"
+                f"  - Linked to {cancelled_col} == 1 : {cancelled_missing:,}"
             )
-        if "DIVERTED" in df.columns:
+        if diverted_col is not None:
             diverted_missing = int((arr_missing_mask & diverted_mask).sum())
             lines.append(
-                f"  - Linked to DIVERTED == 1  : {diverted_missing:,}"
+                f"  - Linked to {diverted_col} == 1  : {diverted_missing:,}"
             )
-        if "CANCELLED" in df.columns or "DIVERTED" in df.columns:
+        if cancelled_col is not None or diverted_col is not None:
             unexplained = int(
                 (arr_missing_mask & ~cancelled_mask & ~diverted_mask).sum()
             )
@@ -174,18 +217,24 @@ def format_duplicate_audit(df: pd.DataFrame) -> list[str]:
         f"Exact Full-Row Duplicates : {exact_dups:,} ({exact_pct:.2f}%)"
     )
 
-    if all(col in df.columns for col in FLIGHT_KEY_COLUMNS):
-        key_dups = int(df.duplicated(subset=list(FLIGHT_KEY_COLUMNS)).sum())
+    resolved_keys = [_find_column(df, group) for group in FLIGHT_KEY_ALIAS_GROUPS]
+    if all(col is not None for col in resolved_keys):
+        key_cols = [col for col in resolved_keys if col is not None]
+        key_dups = int(df.duplicated(subset=key_cols).sum())
         key_pct = (key_dups / total_rows * 100.0) if total_rows > 0 else 0.0
-        key_desc = ", ".join(FLIGHT_KEY_COLUMNS)
         lines.append(
-            f"Flight-Key Duplicates     : {key_dups:,} ({key_pct:.2f}%) [{key_desc}]"
+            f"Flight-Key Duplicates     : {key_dups:,} ({key_pct:.2f}%) "
+            f"[{', '.join(key_cols)}]"
         )
     else:
-        missing_keys = [c for c in FLIGHT_KEY_COLUMNS if c not in df.columns]
+        missing_groups = [
+            "/".join(group)
+            for group, resolved in zip(FLIGHT_KEY_ALIAS_GROUPS, resolved_keys)
+            if resolved is None
+        ]
         lines.append(
             "Flight-Key Duplicates     : Skipped (missing columns: "
-            + ", ".join(missing_keys)
+            + ", ".join(missing_groups)
             + ")"
         )
 
@@ -200,7 +249,10 @@ def format_descriptive_stats(df: pd.DataFrame) -> list[str]:
     numeric_df = df.select_dtypes(include=[np.number])
     lines.append("Numeric Columns:")
     if not numeric_df.empty:
-        lines.append(numeric_df.describe().round(3).to_string())
+        num_summary = numeric_df.describe().round(3)
+        if numeric_df.shape[1] > 12:
+            num_summary = num_summary.T
+        lines.append(num_summary.to_string())
     else:
         lines.append("  <No numeric columns present>")
 
@@ -211,6 +263,8 @@ def format_descriptive_stats(df: pd.DataFrame) -> list[str]:
     ).columns
     if len(categorical_cols) > 0:
         cat_summary = df[categorical_cols].describe()
+        if len(categorical_cols) > 12:
+            cat_summary = cat_summary.T
         lines.append(cat_summary.to_string())
     else:
         lines.append("  <No categorical or string columns present>")
@@ -220,20 +274,23 @@ def format_descriptive_stats(df: pd.DataFrame) -> list[str]:
 
 
 def format_delay_sanity_check(df: pd.DataFrame) -> list[str]:
-    """Verify binary arrival delay split using the DOT rule (ARR_DELAY >= 15)."""
-    lines = _section_header("6. DELAY DEFINITION SANITY CHECK (ARR_DELAY >= 15)")
-    if "ARR_DELAY" not in df.columns:
-        lines.append("ARR_DELAY column not found; cannot compute delay split.")
+    """Verify binary arrival delay split using the DOT rule (ArrDelay >= 15)."""
+    arr_col = _find_column(df, ARR_DELAY_ALIASES)
+    lines = _section_header(
+        f"6. DELAY DEFINITION SANITY CHECK ({arr_col or 'ARR_DELAY'} >= 15)"
+    )
+    if arr_col is None:
+        lines.append("ArrDelay / ARR_DELAY column not found; cannot compute delay split.")
         lines.append("")
         return lines
 
-    valid_arr = df["ARR_DELAY"].dropna()
+    valid_arr = df[arr_col].dropna()
     valid_count = int(len(valid_arr))
-    excluded_count = int(df["ARR_DELAY"].isna().sum())
+    excluded_count = int(df[arr_col].isna().sum())
 
     if valid_count == 0:
         lines.append(
-            f"No non-null ARR_DELAY records found ({excluded_count:,} excluded)."
+            f"No non-null {arr_col} records found ({excluded_count:,} excluded)."
         )
         lines.append("")
         return lines
@@ -245,24 +302,26 @@ def format_delay_sanity_check(df: pd.DataFrame) -> list[str]:
 
     lines.extend(
         [
-            f"Valid Completed Flights (non-null ARR_DELAY) : {valid_count:,}",
-            f"Excluded Records (null ARR_DELAY)            : {excluded_count:,}",
-            f"Delayed (ARR_DELAY >= 15 min)                : {delayed_count:,} ({delayed_pct:.2f}%)",
-            f"On-Time (ARR_DELAY < 15 min)                 : {ontime_count:,} ({ontime_pct:.2f}%)",
+            f"Valid Completed Flights (non-null {arr_col}) : {valid_count:,}",
+            f"Excluded Records (null {arr_col})            : {excluded_count:,}",
+            f"Delayed ({arr_col} >= 15 min)                : {delayed_count:,} ({delayed_pct:.2f}%)",
+            f"On-Time ({arr_col} < 15 min)                 : {ontime_count:,} ({ontime_pct:.2f}%)",
             "",
         ]
     )
     return lines
 
 
-def build_profile_report(df: pd.DataFrame, data_path: Path) -> str:
+def build_profile_report(
+    df: pd.DataFrame, data_path: Path, csv_files: list[Path]
+) -> str:
     """Assemble all profiling sections into a single printable report string."""
     sections = [
         "=" * 72,
         "FLIGHT DELAY DATASET PROFILE REPORT",
         "=" * 72,
         "",
-        *format_dimensions(df, data_path),
+        *format_dimensions(df, data_path, csv_files),
         *format_schema(df),
         *format_missing_audit(df),
         *format_duplicate_audit(df),
@@ -276,12 +335,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for dataset profiling."""
     args = parse_args(argv)
     try:
-        df = load_dataset(args.data)
+        df, csv_files = load_dataset(args.data)
     except FileNotFoundError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    report = build_profile_report(df, args.data)
+    report = build_profile_report(df, args.data, csv_files)
     print(report)
 
     if args.output is not None:

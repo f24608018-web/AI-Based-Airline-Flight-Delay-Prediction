@@ -1,8 +1,8 @@
 """Exploratory flight delay analysis and visualization CLI.
 
-Computes overall, carrier-level, hourly, and monthly delay metrics strictly
-under the official U.S. DOT / BTS definition (ARR_DELAY >= 15 minutes) and
-exports standalone high-resolution charts.
+Accepts either a single CSV file or a directory of monthly CSVs, supports both
+2025 BTS Prezipped CamelCase columns and uppercase sample CSV columns, computes
+metrics under the DOT rule (ArrDelay >= 15), and exports standalone charts.
 """
 
 from __future__ import annotations
@@ -24,7 +24,34 @@ import seaborn as sns
 
 DELAY_THRESHOLD_MINUTES = 15.0
 DEFAULT_DATA_PATH = Path("data/sample/sample_flights.csv")
-DEFAULT_FIG_DIR = Path("figures")
+DEFAULT_FIG_DIR = Path("reports/figures")
+
+# Map both 2025 BTS Prezipped CamelCase names and uppercase sample names
+# to canonical internal column names used by the analysis pipeline.
+COLUMN_ALIASES: dict[str, str] = {
+    "FlightDate": "FL_DATE",
+    "FL_DATE": "FL_DATE",
+    "Month": "MONTH",
+    "MONTH": "MONTH",
+    "Reporting_Airline": "OP_UNIQUE_CARRIER",
+    "OP_UNIQUE_CARRIER": "OP_UNIQUE_CARRIER",
+    "Origin": "ORIGIN",
+    "ORIGIN": "ORIGIN",
+    "Dest": "DEST",
+    "DEST": "DEST",
+    "CRSDepTime": "CRS_DEP_TIME",
+    "CRS_DEP_TIME": "CRS_DEP_TIME",
+    "DepDelay": "DEP_DELAY",
+    "DEP_DELAY": "DEP_DELAY",
+    "ArrDelay": "ARR_DELAY",
+    "ARR_DELAY": "ARR_DELAY",
+    "Cancelled": "CANCELLED",
+    "CANCELLED": "CANCELLED",
+    "Diverted": "DIVERTED",
+    "DIVERTED": "DIVERTED",
+    "Distance": "DISTANCE",
+    "DISTANCE": "DISTANCE",
+}
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -32,14 +59,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Analyze flight delays using the DOT standard (ARR_DELAY >= 15) "
-            "and generate standalone airline and monthly charts."
+            "from a CSV file or directory and export airline/month charts."
         )
     )
     parser.add_argument(
         "--data",
         type=Path,
         default=DEFAULT_DATA_PATH,
-        help=f"Path to input flight CSV file (default: {DEFAULT_DATA_PATH}).",
+        help=(
+            "Path to a flight CSV file or directory containing CSVs "
+            f"(default: {DEFAULT_DATA_PATH})."
+        ),
     )
     parser.add_argument(
         "--fig-dir",
@@ -50,14 +80,56 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def load_completed_flights(data_path: Path) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Load CSV and filter to completed flights with valid non-null ARR_DELAY."""
-    if not data_path.is_file():
-        raise FileNotFoundError(f"Input dataset not found: {data_path}")
+def resolve_csv_files(data_path: Path) -> list[Path]:
+    """Resolve a CSV file path or directory path into sorted CSV paths."""
+    if not data_path.exists():
+        raise FileNotFoundError(f"Input path not found: {data_path}")
+    if data_path.is_file():
+        return [data_path]
+    if data_path.is_dir():
+        csv_files = sorted(
+            p for p in data_path.iterdir() if p.is_file() and p.suffix.lower() == ".csv"
+        )
+        if not csv_files:
+            raise FileNotFoundError(
+                f"No CSV files found in directory: {data_path}"
+            )
+        return csv_files
+    raise FileNotFoundError(f"Unsupported input path type: {data_path}")
 
-    raw_df = pd.read_csv(data_path)
+
+def _normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Rename recognized BTS CamelCase or uppercase columns to canonical names."""
+    rename_map = {
+        col: COLUMN_ALIASES[col]
+        for col in df.columns
+        if col in COLUMN_ALIASES and COLUMN_ALIASES[col] not in df.columns
+    }
+    if rename_map:
+        df = df.rename(columns=rename_map)
+    return df
+
+
+def load_completed_flights(
+    data_path: Path,
+) -> tuple[pd.DataFrame, dict[str, int], list[Path]]:
+    """Load CSV(s), normalize schema, and keep valid non-null ARR_DELAY flights."""
+    csv_files = resolve_csv_files(data_path)
+    frames = []
+    for path in csv_files:
+        frame = pd.read_csv(
+            path,
+            usecols=lambda col: col in COLUMN_ALIASES,
+            low_memory=False,
+        )
+        frames.append(_normalize_columns(frame))
+
+    raw_df = frames[0] if len(frames) == 1 else pd.concat(frames, ignore_index=True)
+
     if "ARR_DELAY" not in raw_df.columns:
-        raise ValueError("Required column 'ARR_DELAY' is missing from dataset.")
+        raise ValueError(
+            "Required column 'ArrDelay' / 'ARR_DELAY' is missing from dataset."
+        )
 
     null_mask = raw_df["ARR_DELAY"].isna()
     cancelled_excluded = (
@@ -87,7 +159,7 @@ def load_completed_flights(data_path: Path) -> tuple[pd.DataFrame, dict[str, int
         "diverted_excluded": diverted_excluded,
         "completed_rows": int(len(completed_df)),
     }
-    return completed_df, counts
+    return completed_df, counts, csv_files
 
 
 def compute_overall_summary(completed_df: pd.DataFrame) -> dict[str, float | int]:
@@ -151,7 +223,9 @@ def _aggregate_group_delays(
 def compute_carrier_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
     """Compute delay metrics by airline sorted by delay percentage descending."""
     if "OP_UNIQUE_CARRIER" not in completed_df.columns:
-        raise ValueError("Required column 'OP_UNIQUE_CARRIER' is missing.")
+        raise ValueError(
+            "Required column 'Reporting_Airline' / 'OP_UNIQUE_CARRIER' is missing."
+        )
     carrier_df = _aggregate_group_delays(completed_df, "OP_UNIQUE_CARRIER")
     carrier_df = carrier_df.sort_values(
         by=["delay_pct", "avg_arr_delay_min", "OP_UNIQUE_CARRIER"],
@@ -179,7 +253,9 @@ def compute_carrier_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
 def compute_hourly_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
     """Compute delay metrics by scheduled local departure hour (0-23)."""
     if "DEP_HOUR" not in completed_df.columns:
-        raise ValueError("Required column 'CRS_DEP_TIME' is missing.")
+        raise ValueError(
+            "Required column 'CRSDepTime' / 'CRS_DEP_TIME' is missing."
+        )
     hourly_df = _aggregate_group_delays(completed_df, "DEP_HOUR")
     hourly_df = hourly_df.sort_values(by="DEP_HOUR", ascending=True).reset_index(
         drop=True
@@ -206,7 +282,7 @@ def compute_hourly_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
 def compute_monthly_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
     """Compute delay metrics by calendar month (1-12) sorted chronologically."""
     if "MONTH" not in completed_df.columns:
-        raise ValueError("Required column 'MONTH' is missing.")
+        raise ValueError("Required column 'Month' / 'MONTH' is missing.")
     monthly_df = _aggregate_group_delays(completed_df, "MONTH")
     monthly_df = monthly_df.sort_values(by="MONTH", ascending=True).reset_index(
         drop=True
@@ -236,6 +312,7 @@ def compute_monthly_breakdown(completed_df: pd.DataFrame) -> pd.DataFrame:
 
 def format_console_report(
     data_path: Path,
+    csv_files: list[Path],
     counts: dict[str, int],
     overall: dict[str, float | int],
     carrier_df: pd.DataFrame,
@@ -244,11 +321,13 @@ def format_console_report(
 ) -> str:
     """Build a formatted text summary of all required delay metrics."""
     bar = "-" * 72
+    file_names = ", ".join(p.name for p in csv_files)
     lines = [
         "=" * 72,
         "FLIGHT DELAY ANALYSIS REPORT (DOT Standard: ARR_DELAY >= 15 min)",
         "=" * 72,
-        f"Source Dataset : {data_path.as_posix()}",
+        f"Source Path    : {data_path.as_posix()}",
+        f"CSV Files      : {len(csv_files)} ({file_names})",
         "",
         bar,
         "1. OVERALL DELAY SUMMARY",
@@ -285,14 +364,23 @@ def format_console_report(
     return "\n".join(lines)
 
 
+def _format_count_label(count: int) -> str:
+    """Format large counts compactly so bar annotations never collide."""
+    if count >= 1000:
+        return f"n={count / 1000:.1f}k"
+    return f"n={count}"
+
+
 def plot_airline_delays(
     carrier_df: pd.DataFrame, overall_delay_pct: float, output_path: Path
 ) -> None:
     """Save publication-clean bar chart of delayed flight percentage by airline."""
     sns.set_theme(style="whitegrid", context="notebook")
-    fig, ax = plt.subplots(figsize=(9, 5.5))
+    n_carriers = len(carrier_df)
+    fig_width = 12.5 if n_carriers > 8 else 9.0
+    fig, ax = plt.subplots(figsize=(fig_width, 5.8))
 
-    palette = sns.color_palette("viridis", n_colors=len(carrier_df))
+    palette = sns.color_palette("viridis", n_colors=n_carriers)
     bars = ax.bar(
         carrier_df["Carrier"],
         carrier_df["Delay %"],
@@ -313,30 +401,40 @@ def plot_airline_delays(
     )
 
     max_pct = max(float(carrier_df["Delay %"].max()), overall_delay_pct, 10.0)
-    ax.set_ylim(0, max(115.0, max_pct * 1.18))
+    y_upper = min(115.0, max_pct * 1.25)
+    if max_pct >= 90.0:
+        y_upper = max(115.0, max_pct * 1.15)
+    ax.set_ylim(0, y_upper)
 
+    label_font = 8.0 if n_carriers > 8 else 9.0
     for bar, (_, row) in zip(bars, carrier_df.iterrows()):
         height = bar.get_height()
+        count_text = _format_count_label(int(row["Completed"]))
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
-            height + max_pct * 0.02,
-            f"{row['Delay %']:.1f}%\n(n={int(row['Completed'])})",
+            height + max_pct * 0.025,
+            f"{row['Delay %']:.1f}%\n({count_text})",
             ha="center",
             va="bottom",
-            fontsize=9,
+            fontsize=label_font,
             fontweight="bold",
             color="#222222",
             zorder=4,
-            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85),
+            bbox=dict(
+                boxstyle="round,pad=0.12",
+                facecolor="white",
+                edgecolor="none",
+                alpha=0.85,
+            ),
         )
 
     ax.set_title(
-        "Delayed Flight Percentage by Airline (ARR_DELAY >= 15 min)",
+        "Delayed Flight Percentage by Airline (ArrDelay >= 15 min)",
         fontsize=13,
         fontweight="bold",
         pad=14,
     )
-    ax.set_xlabel("Operating Carrier (OP_UNIQUE_CARRIER)", fontsize=11, labelpad=8)
+    ax.set_xlabel("Operating Carrier (Reporting_Airline)", fontsize=11, labelpad=8)
     ax.set_ylabel("Delayed Flights (%)", fontsize=11, labelpad=8)
     ax.legend(loc="upper right", frameon=True)
     sns.despine(ax=ax, top=True, right=True)
@@ -351,17 +449,23 @@ def plot_monthly_delays(
 ) -> None:
     """Save publication-clean bar chart of delayed flight percentage by month."""
     sns.set_theme(style="whitegrid", context="notebook")
-    fig, ax = plt.subplots(figsize=(10.5, 5.5))
+    n_months = len(monthly_df)
+    fig_width = 7.5 if n_months <= 3 else 10.5
+    fig, ax = plt.subplots(figsize=(fig_width, 5.5))
 
+    bar_width = 0.42 if n_months <= 3 else 0.64
     bars = ax.bar(
         monthly_df["Month Name"],
         monthly_df["Delay %"],
         color="#2b6cb0",
         edgecolor="#1a365d",
         linewidth=0.7,
-        width=0.64,
+        width=bar_width,
         zorder=3,
     )
+
+    if n_months <= 2:
+        ax.set_xlim(-0.8, n_months - 0.2)
 
     ax.axhline(
         overall_delay_pct,
@@ -373,25 +477,34 @@ def plot_monthly_delays(
     )
 
     max_pct = max(float(monthly_df["Delay %"].max()), overall_delay_pct, 10.0)
-    ax.set_ylim(0, max(112.0, max_pct * 1.15))
+    y_upper = min(115.0, max_pct * 1.25)
+    if max_pct >= 90.0:
+        y_upper = max(112.0, max_pct * 1.15)
+    ax.set_ylim(0, y_upper)
 
     for bar, (_, row) in zip(bars, monthly_df.iterrows()):
         height = bar.get_height()
+        count_text = _format_count_label(int(row["Completed"]))
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
-            height + max_pct * 0.02,
-            f"{row['Delay %']:.1f}%",
+            height + max_pct * 0.025,
+            f"{row['Delay %']:.1f}%\n({count_text})",
             ha="center",
             va="bottom",
             fontsize=9,
             fontweight="bold",
             color="#222222",
             zorder=4,
-            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85),
+            bbox=dict(
+                boxstyle="round,pad=0.12",
+                facecolor="white",
+                edgecolor="none",
+                alpha=0.85,
+            ),
         )
 
     ax.set_title(
-        "Delayed Flight Percentage by Month (ARR_DELAY >= 15 min)",
+        "Delayed Flight Percentage by Month (ArrDelay >= 15 min)",
         fontsize=13,
         fontweight="bold",
         pad=14,
@@ -410,7 +523,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for flight delay statistical analysis and chart export."""
     args = parse_args(argv)
     try:
-        completed_df, counts = load_completed_flights(args.data)
+        completed_df, counts, csv_files = load_completed_flights(args.data)
     except (FileNotFoundError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -428,7 +541,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     monthly_df = compute_monthly_breakdown(completed_df)
 
     report = format_console_report(
-        args.data, counts, overall, carrier_df, hourly_df, monthly_df
+        args.data, csv_files, counts, overall, carrier_df, hourly_df, monthly_df
     )
     print(report)
 

@@ -1,2 +1,9 @@
-# Add project dependencies below
+# Core data analysis and visualization dependencies
+pandas
+numpy
+matplotlib
+seaborn
 
+# Notebook execution environment
+jupyter
+ipykernel

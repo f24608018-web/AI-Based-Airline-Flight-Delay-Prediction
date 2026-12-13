@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Airline Flight Delay Prediction  
 **Module:** Assignment 3 — Independent Empirical Analysis  
-**Author:** Person 2 (`person2-analysis-docs`)  
+**Author:** Dua (`person2-analysis-docs`)  
 **Standard Delay Definition:** `ArrDelay >= 15` (U.S. DOT / BTS On-Time Performance Rule)  
 **Source Data Executed:** `data/raw/bts_2025_01.csv` (January 2025 BTS Prezipped On-Time Performance)
 

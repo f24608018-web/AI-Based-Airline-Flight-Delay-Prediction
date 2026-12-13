@@ -4,11 +4,11 @@ An end-to-end Data Science & Machine Learning project analyzing U.S. commercial 
 
 ---
 
-## Project & 3-Course Context (Data Science Scope)
+## Project Overview & Data Science Course Scope
 
-This repository is part of an integrated **3-course academic project** spanning **Data Science (DS)**, **Machine Learning / AI Modeling**, and **Software Engineering / Deployment**.
+This repository contains our **Data Science semester project** for the **Data Science (Theory)** course (**BS Software Engineering**, **National University of Technology (NUTECH), Islamabad**).
 
-Within the **Data Science (Assignment 3)** scope, our team focuses on:
+Within **Assignment 3**, our team focuses on:
 - **Exploratory Data Analysis & Data Quality Auditing:** Inspecting the downloaded January 2025 BTS Prezipped dataset (`data/raw/bts_2025_01.csv`, `539,747` rows × `110` columns), verifying missingness (`Cancelled` / `Diverted` null `ArrDelay` semantics), checking duplicates, and quantifying delay incidence (`18.79%`) across airlines, departure hours, and months.
 - **Reproducible CLI Pipelines:** Standalone Python scripts (`src/data_profile.py` and `src/delay_analysis.py`) supporting both single CSVs and multi-file directories (`data/raw/`), with automatic schema compatibility for both real 2025 BTS CamelCase columns (`ArrDelay`, `Reporting_Airline`, `CRSDepTime`, etc.) and the synthetic uppercase test fixture (`data/sample/sample_flights.csv`).
 - **Foundational Modeling Readiness:** Formal problem formulation, stakeholder and ethical/bias analysis, data source documentation (distinguishing active 2025 BTS data from planned NOAA weather integration), and leakage-free feature separation to prepare for downstream AI delay prediction models.

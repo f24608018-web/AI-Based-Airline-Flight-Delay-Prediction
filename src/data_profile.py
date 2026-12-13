@@ -3,6 +3,12 @@
 Accepts either a single CSV file or a directory of monthly CSV files, and
 automatically supports both real 2025 BTS Prezipped CamelCase column names and
 uppercase sample CSV column names.
+
+Author & Provenance:
+    BTS schema handling, DOT ``ArrDelay >= 15`` filtering, structural
+    missingness/duplicate profiling, and benchmark validation were authored by
+    Dua Wahab Khan (F24608017). AI tools were used only for CLI ``argparse``
+    and boilerplate formatting.
 """
 
 from __future__ import annotations

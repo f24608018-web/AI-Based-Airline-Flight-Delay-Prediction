@@ -3,6 +3,12 @@
 Accepts either a single CSV file or a directory of monthly CSVs, supports both
 2025 BTS Prezipped CamelCase columns and uppercase sample CSV columns, computes
 metrics under the DOT rule (ArrDelay >= 15), and exports standalone charts.
+
+Author & Provenance:
+    BTS schema handling, DOT ``ArrDelay >= 15`` filtering, delay-rate
+    aggregations, and benchmark validation were authored by Dua Wahab Khan
+    (F24608017). AI tools were used only for CLI ``argparse`` and Matplotlib
+    boilerplate.
 """
 
 from __future__ import annotations

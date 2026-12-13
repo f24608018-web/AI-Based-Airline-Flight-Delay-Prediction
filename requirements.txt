@@ -1,2 +1,6 @@
 # Add project dependencies below
+pandas
+numpy
+matplotlib
+seaborn
 

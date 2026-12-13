@@ -1,8 +1,9 @@
 # AI-Based Airline Flight Delay Prediction and Management System
 
-**Course:** Data Science (Theory) — Complex Computing Problem / Assignment 3  
-**University:** National University of Technology (NUTECH), Islamabad — Department of Software Engineering, BS Software Engineering  
-**Group Members:** Ammad Hassan Khan Baloch & Dua  
+**Course:** Data Science (Theory) — Fall 2026 — Assignment 03  
+**University:** National University of Technology (NUTECH), Islamabad — Computer Science Department, Program: Software Engineering (Batch 2024)  
+**Submitted To:** Ma’am Hafsa  
+**Submitted By:** Ammad Hassan Khan Baloch (F24608018) & Dua Wahab Khan (F24608017)  
 **Submission Date:** 13 December 2026  
 **GitHub Repository:** https://github.com/f24608018-web/AI-Based-Airline-Flight-Delay-Prediction  
 
@@ -24,10 +25,10 @@ All repository artifacts, empirical analyses, data audits, CLI pipelines, and vi
 |---|---|---|---|
 | **Repository & Environment Setup** | Empty folder structure (`17ea2a5`) on `main` | Configured `dev` workflow, `.gitignore` protecting multi-GB raw CSV/ZIP files, `requirements.txt`, Python `3.14.3` `.venv`, and `flight-delay-ds` Jupyter kernel; merged PR #1 cleanly. | `.gitignore`, `requirements.txt`, `README.md` (Joint) |
 | **Full-Year 2025 BTS Data Acquisition** | No raw datasets in `data/raw/` | Acquired and extracted all 12 Prezipped monthly 2025 BTS TranStats CSVs (`bts_2025_01.csv`–`bts_2025_12.csv`; `7,001,619` rows × `110` cols) plus a 30-row synthetic CI fixture (`data/sample/sample_flights.csv`). | `data/raw/` (gitignored), `data/sample/sample_flights.csv` |
-| **Dataset Inspection & Data Quality Audit** | None | Built and executed 25-cell inspection notebook covering schema consistency (`110` cols), structural missingness (`122,135` null `ArrDelay`), exact/composite duplicates (`4` / `2,656`), validity/outlier checks, `3.48:1` imbalance, airport/carrier skew, and 12 leakage columns. | `notebooks/assignment_3_data_inspection.ipynb`, `reports/data_quality_report.md` (Ammad Hassan Khan Baloch) |
-| **Exploratory Data Analysis & Visuals** | Empty placeholder notebook | Built and executed 20-cell EDA notebook (VS Code + Colab compatible) computing central tendency/spread, monthly trends, 4 publication-grade 300 DPI charts, inline interpretations, and 4 testable Assignment 4 hypotheses. | `notebooks/assignment_3_eda.ipynb`, `reports/figures/fig1..4.png` (Ammad Hassan Khan Baloch) |
-| **Reproducible CLI Pipelines** | Empty `src/` directory | Implemented modular CLIs supporting single CSVs, multi-file directories (`data/raw/`), and both CamelCase & uppercase schemas; validated on Jan 2025 benchmark (`539,747` rows) and full-year 2025 (`7,001,619` rows), generating 2 standalone charts. | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_*.png` (Dua) |
-| **Foundational & Empirical Reports** | None | Authored formal problem formulation, stakeholder & ethics analysis, primary/planned NOAA data-source documentation, and empirical CLI analysis report harmonized to full-year 2025 metrics. | `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` (Dua) |
+| **Dataset Inspection & Data Quality Audit** | None | Built and executed 25-cell inspection notebook covering schema consistency (`110` cols), structural missingness (`122,135` null `ArrDelay`), exact/composite duplicates (`4` / `2,656`), validity/outlier checks, `3.48:1` imbalance, airport/carrier skew, and 12 leakage columns. | `notebooks/assignment_3_data_inspection.ipynb`, `reports/data_quality_report.md` (Ammad Hassan Khan Baloch (F24608018)) |
+| **Exploratory Data Analysis & Visuals** | Empty placeholder notebook | Built and executed 20-cell EDA notebook (VS Code + Colab compatible) computing central tendency/spread, monthly trends, 4 publication-grade 300 DPI charts, inline interpretations, and 4 testable Assignment 4 hypotheses. | `notebooks/assignment_3_eda.ipynb`, `reports/figures/fig1..4.png` (Ammad Hassan Khan Baloch (F24608018)) |
+| **Reproducible CLI Pipelines** | Empty `src/` directory | Implemented modular CLIs supporting single CSVs, multi-file directories (`data/raw/`), and both CamelCase & uppercase schemas; validated on Jan 2025 benchmark (`539,747` rows) and full-year 2025 (`7,001,619` rows), generating 2 standalone charts. | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_*.png` (Dua Wahab Khan (F24608017)) |
+| **Foundational & Empirical Reports** | None | Authored formal problem formulation, stakeholder & ethics analysis, primary/planned NOAA data-source documentation, and empirical CLI analysis report harmonized to full-year 2025 metrics. | `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` (Dua Wahab Khan (F24608017)) |
 
 ---
 
@@ -216,10 +217,14 @@ AI-Based-Airline-Flight-Delay-Prediction/
 │   ├── processed/                       # Cleaned / engineered feature tables (gitignored)
 │   └── sample/
 │       └── sample_flights.csv           # 30-row synthetic fixture for fast CLI verification
+├── docs/
+│   └── ai_usage_log.md                  # Detailed weekly AI tool usage log
 ├── notebooks/
 │   ├── assignment_3_data_inspection.ipynb
 │   └── assignment_3_eda.ipynb
 ├── reports/
+│   ├── assets/
+│   │   └── nutech_logo.png              # NUTECH circular seal for cover page
 │   ├── figures/                         # 6 publication-ready PNGs (300 DPI)
 │   ├── Assignment_3_Final_Report.{md,docx,pdf}
 │   ├── problem_formulation.md
@@ -255,7 +260,10 @@ jupyter notebook notebooks/assignment_3_data_inspection.ipynb
 jupyter notebook notebooks/assignment_3_eda.ipynb
 ```
 
-### 7.3 References
+### 7.3 AI Tool Usage
+AI Tool Usage: AI tools (Google Gemini and Google Antigravity) were used as supporting resources during project development, including coding assistance, debugging, documentation, and report refinement. The project team reviewed the implementation, executed the analysis across the 2025 BTS dataset, and verified all reported results. A detailed record of AI tool usage is being maintained in `docs/ai_usage_log.md` for submission in Week 3.
+
+### 7.4 References
 1. U.S. Department of Transportation, Bureau of Transportation Statistics (BTS). *Reporting Carrier On-Time Performance (1987–present) — 2025 Monthly Prezipped Data*. TranStats. https://www.transtats.bts.gov/
 2. U.S. Code of Federal Regulations, *14 CFR Part 234 — Airline Service Quality Performance Reports* (15-minute arrival delay standard).
 3. National Oceanic and Atmospheric Administration (NOAA), National Centers for Environmental Information (NCEI). *Local Climatological Data (LCD) & Integrated Surface Database (ISD)*. https://www.ncei.noaa.gov/

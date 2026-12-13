@@ -24,10 +24,14 @@ AI-Based-Airline-Flight-Delay-Prediction/
 │   ├── processed/                       # Cleaned / engineered feature tables (gitignored)
 │   └── sample/
 │       └── sample_flights.csv           # 30-row synthetic fixture for fast CLI verification
+├── docs/
+│   └── ai_usage_log.md                  # Detailed weekly AI tool usage and attribution log
 ├── notebooks/
 │   ├── assignment_3_data_inspection.ipynb
 │   └── assignment_3_eda.ipynb
 ├── reports/
+│   ├── assets/
+│   │   └── nutech_logo.png              # University seal used on formal report cover page
 │   ├── figures/                         # Publication-clean PNG visualizations (300 DPI)
 │   │   ├── delayed_flights_by_airline.png
 │   │   ├── delayed_flights_by_month.png

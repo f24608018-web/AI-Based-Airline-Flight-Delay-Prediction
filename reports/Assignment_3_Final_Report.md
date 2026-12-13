@@ -30,6 +30,14 @@ All repository artifacts, empirical analyses, data audits, CLI pipelines, and vi
 | **Reproducible CLI Pipelines** | Empty `src/` directory | Implemented modular CLIs supporting single CSVs, multi-file directories (`data/raw/`), and both CamelCase & uppercase schemas; validated on Jan 2025 benchmark (`539,747` rows) and full-year 2025 (`7,001,619` rows), generating 2 standalone charts. | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_*.png` (Dua Wahab Khan (F24608017)) |
 | **Foundational & Empirical Reports** | None | Authored formal problem formulation, stakeholder & ethics analysis, primary/planned NOAA data-source documentation, and empirical CLI analysis report harmonized to full-year 2025 metrics. | `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` (Dua Wahab Khan (F24608017)) |
 
+### 1.1 Group Contributions Summary
+
+| Member & Roll No. | Primary Deliverables | Responsibilities & Verification |
+|---|---|---|
+| **Ammad Hassan Khan Baloch (`F24608018`)** | `data/raw/bts_2025_01..12.csv`, `notebooks/assignment_3_data_inspection.ipynb`, `reports/data_quality_report.md`, `notebooks/assignment_3_eda.ipynb`, `reports/figures/fig1..4.png`, `reports/Assignment_3_Final_Report.{md,docx,pdf}` | Full-year 2025 BTS dataset acquisition & preprocessing, 25-cell data inspection notebook, data quality report, 20-cell EDA notebook, 4 primary 300 DPI figures, repository integration & final report compilation. |
+| **Dua Wahab Khan (`F24608017`)** | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_{airline,month}.png`, `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` | Automated dataset profiling CLI (`src/data_profile.py`), delay analysis & chart CLI (`src/delay_analysis.py`), January 2025 benchmark validation, 2 standalone carrier/monthly charts, problem formulation, stakeholder analysis, data sources, and additional analysis reports. |
+| **Joint** | `.gitignore`, `requirements.txt`, `README.md`, `docs/ai_usage_log.md`, PR #1 & `main` release | Repository structure, `.gitignore` & `requirements.txt` configuration, cross-review of full-year 2025 metrics, and final report verification. |
+
 ---
 
 ## Section 2 (Task 1): Problem Formulation and Scope

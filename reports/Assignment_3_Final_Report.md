@@ -2,7 +2,7 @@
 
 **Course:** Data Science (Theory) — Complex Computing Problem / Assignment 3  
 **University:** National University of Technology (NUTECH), Islamabad — Department of Software Engineering, BS Software Engineering  
-**Group Members:** Ammad Hassan Khan Baloch & Dua-Codes  
+**Group Members:** Ammad Hassan Khan Baloch & Dua  
 **Submission Date:** 13 December 2026  
 **GitHub Repository:** https://github.com/f24608018-web/AI-Based-Airline-Flight-Delay-Prediction  
 
@@ -24,10 +24,10 @@ All repository artifacts, empirical analyses, data audits, CLI pipelines, and vi
 |---|---|---|---|
 | **Repository & Environment Setup** | Empty folder structure (`17ea2a5`) on `main` | Configured `dev` workflow, `.gitignore` protecting multi-GB raw CSV/ZIP files, `requirements.txt`, Python `3.14.3` `.venv`, and `flight-delay-ds` Jupyter kernel; merged PR #1 cleanly. | `.gitignore`, `requirements.txt`, `README.md` (Joint) |
 | **Full-Year 2025 BTS Data Acquisition** | No raw datasets in `data/raw/` | Acquired and extracted all 12 Prezipped monthly 2025 BTS TranStats CSVs (`bts_2025_01.csv`–`bts_2025_12.csv`; `7,001,619` rows × `110` cols) plus a 30-row synthetic CI fixture (`data/sample/sample_flights.csv`). | `data/raw/` (gitignored), `data/sample/sample_flights.csv` |
-| **Dataset Inspection & Data Quality Audit** | None | Built and executed 25-cell inspection notebook covering schema consistency (`110` cols), structural missingness (`122,135` null `ArrDelay`), exact/composite duplicates (`4` / `2,656`), validity/outlier checks, `3.48:1` imbalance, airport/carrier skew, and 12 leakage columns. | `notebooks/assignment_3_data_inspection.ipynb`, `reports/data_quality_report.md` (Person 1) |
-| **Exploratory Data Analysis & Visuals** | Empty placeholder notebook | Built and executed 20-cell EDA notebook (VS Code + Colab compatible) computing central tendency/spread, monthly trends, 4 publication-grade 300 DPI charts, inline interpretations, and 4 testable Assignment 4 hypotheses. | `notebooks/assignment_3_eda.ipynb`, `reports/figures/fig1..4.png` (Person 1) |
-| **Reproducible CLI Pipelines** | Empty `src/` directory | Implemented modular CLIs supporting single CSVs, multi-file directories (`data/raw/`), and both CamelCase & uppercase schemas; validated on Jan 2025 benchmark (`539,747` rows) and full-year 2025 (`7,001,619` rows), generating 2 standalone charts. | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_*.png` (Person 2) |
-| **Foundational & Empirical Reports** | None | Authored formal problem formulation, stakeholder & ethics analysis, primary/planned NOAA data-source documentation, and empirical CLI analysis report harmonized to full-year 2025 metrics. | `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` (Person 2) |
+| **Dataset Inspection & Data Quality Audit** | None | Built and executed 25-cell inspection notebook covering schema consistency (`110` cols), structural missingness (`122,135` null `ArrDelay`), exact/composite duplicates (`4` / `2,656`), validity/outlier checks, `3.48:1` imbalance, airport/carrier skew, and 12 leakage columns. | `notebooks/assignment_3_data_inspection.ipynb`, `reports/data_quality_report.md` (Ammad Hassan Khan Baloch) |
+| **Exploratory Data Analysis & Visuals** | Empty placeholder notebook | Built and executed 20-cell EDA notebook (VS Code + Colab compatible) computing central tendency/spread, monthly trends, 4 publication-grade 300 DPI charts, inline interpretations, and 4 testable Assignment 4 hypotheses. | `notebooks/assignment_3_eda.ipynb`, `reports/figures/fig1..4.png` (Ammad Hassan Khan Baloch) |
+| **Reproducible CLI Pipelines** | Empty `src/` directory | Implemented modular CLIs supporting single CSVs, multi-file directories (`data/raw/`), and both CamelCase & uppercase schemas; validated on Jan 2025 benchmark (`539,747` rows) and full-year 2025 (`7,001,619` rows), generating 2 standalone charts. | `src/data_profile.py`, `src/delay_analysis.py`, `reports/figures/delayed_flights_by_*.png` (Dua) |
+| **Foundational & Empirical Reports** | None | Authored formal problem formulation, stakeholder & ethics analysis, primary/planned NOAA data-source documentation, and empirical CLI analysis report harmonized to full-year 2025 metrics. | `reports/problem_formulation.md`, `stakeholder_analysis.md`, `data_sources.md`, `additional_analysis.md` (Dua) |
 
 ---
 
@@ -168,9 +168,9 @@ All data quality checks were executed directly across the **7,001,619-row** 2025
 
 *Figure 4 Caption:* Arrival delays exhibit severe right skew—the median flight arrives **6.0 min early** (IQR `26.0 min`, `98.38%` within `−60` to `+180 min`) while extreme tails up to **4,336 min** (`110,121` flights `> +180 min`) lift the mean to **8.50 min**—and **Late Aircraft (`39.19%`, `28.58 min` avg)** plus **Carrier (`32.45%`, `23.67 min` avg)** drive **71.64%** of all delayed minutes.
 
-### 6.3 Complementary CLI Validation & Full-Year Carrier/Monthly Charts (Person 2 Pipeline)
+### 6.3 Complementary CLI Validation & Full-Year Carrier/Monthly Charts (Dua's Pipeline)
 
-Both modular CLI tools (`src/data_profile.py` and `src/delay_analysis.py`) were executed and audited cleanly against both Person 2's January 2025 single-month benchmark (`bts_2025_01.csv`: `539,747` raw rows, `522,269` completed flights, `98,130` delayed / `18.79%`, `3.76 min` overall mean, `70.76 min` delayed mean) and the full 12-month `data/raw/` directory (`7,001,619` raw rows, `6,879,484` completed, `1,534,638` delayed / `22.31%`, `8.50 min` overall mean, `72.94 min` delayed mean), regenerating the two standalone summary charts below across all 12 months.
+Both modular CLI tools (`src/data_profile.py` and `src/delay_analysis.py`) were executed and audited cleanly against both Dua's January 2025 single-month benchmark (`bts_2025_01.csv`: `539,747` raw rows, `522,269` completed flights, `98,130` delayed / `18.79%`, `3.76 min` overall mean, `70.76 min` delayed mean) and the full 12-month `data/raw/` directory (`7,001,619` raw rows, `6,879,484` completed, `1,534,638` delayed / `22.31%`, `8.50 min` overall mean, `72.94 min` delayed mean), regenerating the two standalone summary charts below across all 12 months.
 
 ![Delayed Flight Percentage by Airline](figures/delayed_flights_by_airline.png)
 

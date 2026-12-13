@@ -2,9 +2,9 @@
 
 **Project:** AI-Based Airline Flight Delay Prediction  
 **Module:** Assignment 3 — Independent Empirical Analysis  
-**Author:** Person 2 (`person2-analysis-docs`, updated to full 12-month 2025 directory run)  
+**Author:** Dua (`person2-analysis-docs`, updated to full 12-month 2025 directory run)  
 **Standard Delay Definition:** `ArrDelay >= 15` (U.S. DOT / BTS On-Time Performance Rule)  
-**Source Data Executed:** Full-year 2025 `data/raw/bts_2025_01.csv`–`bts_2025_12.csv` (`7,001,619` rows) alongside Person 2's initial January 2025 single-month winter validation benchmark (`bts_2025_01.csv`, `539,747` rows)
+**Source Data Executed:** Full-year 2025 `data/raw/bts_2025_01.csv`–`bts_2025_12.csv` (`7,001,619` rows) alongside Dua's initial January 2025 single-month winter validation benchmark (`bts_2025_01.csv`, `539,747` rows)
 
 ---
 

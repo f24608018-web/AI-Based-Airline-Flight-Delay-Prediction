@@ -2,7 +2,7 @@
 
 **Project:** AI-Based Airline Flight Delay Prediction  
 **Module:** Assignment 3 — Module 2 (Foundational Documentation)  
-**Author:** Person 2 (`person2-analysis-docs`)  
+**Author:** Dua (`person2-analysis-docs`)  
 **Standard Delay Definition:** `ArrDelay >= 15` (U.S. DOT / BTS On-Time Performance Rule; equivalent to `ARR_DELAY >= 15`)
 
 ---
@@ -71,7 +71,7 @@ Before building an AI-based predictive model, the team must systematically quant
 
 ## 6. Success Criteria
 
-Assignment 3 (Person 2 scope) is considered complete and successful when all of the following criteria are met:
+Assignment 3 (Dua's scope) is considered complete and successful when all of the following criteria are met:
 
 - **Reproducible Codebase:** Clean, modular Python scripts (`src/data_profile.py` and `src/delay_analysis.py`) execute deterministically from the project root on either a single CSV or a directory of monthly CSVs (`data/raw/`), supporting both 2025 BTS CamelCase and sample uppercase schemas.
 - **Strict Standard Adherence:** Every summary table, statistic, script condition, and chart enforces **`ArrDelay >= 15`** (`ARR_DELAY >= 15`) as the sole binary arrival-delay definition, with `Cancelled` and `Diverted` flights reported separately.

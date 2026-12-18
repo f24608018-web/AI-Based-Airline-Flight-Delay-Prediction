@@ -4,6 +4,11 @@ numpy
 matplotlib
 seaborn
 
+# Machine learning, serialization, and Parquet I/O (Assignment 4)
+scikit-learn==1.10.0
+joblib==1.6.0
+pyarrow==26.0.1
+
 # Notebook execution environment
 jupyter
 ipykernel

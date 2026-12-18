@@ -1,0 +1,117 @@
+{
+  "mode": "full",
+  "files_loaded": [
+    "bts_2025_01.csv",
+    "bts_2025_02.csv",
+    "bts_2025_03.csv",
+    "bts_2025_04.csv",
+    "bts_2025_05.csv",
+    "bts_2025_06.csv",
+    "bts_2025_07.csv",
+    "bts_2025_08.csv",
+    "bts_2025_09.csv",
+    "bts_2025_10.csv",
+    "bts_2025_11.csv",
+    "bts_2025_12.csv"
+  ],
+  "raw_rows": 7001619,
+  "exact_full_row_duplicates_raw": 4,
+  "composite_key_duplicates_retained_raw": 2656,
+  "cancelled_excluded": 102876,
+  "diverted_excluded": 19258,
+  "completed_missing_arr_delay_excluded": 1,
+  "completed_rows_before_dedup": 6879484,
+  "exact_full_row_duplicates_dropped_on_completed": 1,
+  "completed_rows_after_dedup": 6879483,
+  "arrdel15_mismatches": 0,
+  "midnight_2400_mapped": {
+    "CRSDepTime": 1,
+    "CRSArrTime": 2
+  },
+  "smoothing_m": 100.0,
+  "global_train_delay_rate": 0.229129,
+  "encoder_cardinalities": {
+    "Origin": 349,
+    "Dest": 349,
+    "Reporting_Airline": 14,
+    "Airline_Origin": 1611
+  },
+  "feature_columns": [
+    "Distance",
+    "Month",
+    "DayofMonth",
+    "DayOfWeek",
+    "is_weekend",
+    "month_sin",
+    "month_cos",
+    "dep_hour",
+    "crs_dep_sin",
+    "crs_dep_cos",
+    "crs_arr_sin",
+    "crs_arr_cos",
+    "origin_te",
+    "dest_te",
+    "airline_te",
+    "airline_origin_te"
+  ],
+  "meta_columns": [
+    "meta_flight_date",
+    "meta_airline",
+    "meta_origin",
+    "meta_dest",
+    "meta_dep_hour",
+    "meta_month"
+  ],
+  "target_column": "IsDelayed",
+  "dropped_leakage_columns": [
+    "ArrDel15",
+    "ArrDelay",
+    "ArrTime",
+    "CancellationCode",
+    "Cancelled",
+    "CarrierDelay",
+    "DepDelay",
+    "DepTime",
+    "Diverted",
+    "LateAircraftDelay",
+    "NASDelay",
+    "SecurityDelay",
+    "WeatherDelay"
+  ],
+  "splits": {
+    "train": {
+      "split": "Train (Jan-Aug 2025)",
+      "rows": 4592366,
+      "delayed_rows": 1052245,
+      "ontime_rows": 3540121,
+      "delay_rate_pct": 22.9129,
+      "min_date": "2025-01-01",
+      "max_date": "2025-08-31"
+    },
+    "val": {
+      "split": "Validation (Sep-Oct 2025)",
+      "rows": 1159898,
+      "delayed_rows": 215110,
+      "ontime_rows": 944788,
+      "delay_rate_pct": 18.5456,
+      "min_date": "2025-09-01",
+      "max_date": "2025-10-31"
+    },
+    "test": {
+      "split": "Test (Nov-Dec 2025)",
+      "rows": 1127219,
+      "delayed_rows": 267283,
+      "ontime_rows": 859936,
+      "delay_rate_pct": 23.7117,
+      "min_date": "2025-11-01",
+      "max_date": "2025-12-31"
+    }
+  },
+  "artifacts": {
+    "train_parquet": "data/processed/train.parquet",
+    "val_parquet": "data/processed/val.parquet",
+    "test_parquet": "data/processed/test.parquet",
+    "encoders_joblib": "data/processed/encoders.joblib"
+  },
+  "elapsed_seconds": 51.15
+}

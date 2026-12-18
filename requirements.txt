@@ -12,3 +12,6 @@ pyarrow==26.0.1
 # Notebook execution environment
 jupyter
 ipykernel
+
+# Automated testing
+pytest==9.2.0

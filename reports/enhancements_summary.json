@@ -1,0 +1,384 @@
+{
+  "random_state": 42,
+  "test_split_touched": false,
+  "calibration_fit_slice": {
+    "source": "train_tail_chronological",
+    "rows": 500000,
+    "date_min": "2025-08-05",
+    "date_max": "2025-08-31",
+    "delay_rate": 0.216486
+  },
+  "calibration_results_val": [
+    {
+      "method": "Uncalibrated HGB (balanced)",
+      "brier_score": 0.224192,
+      "ece_10_bins": 0.268389,
+      "pr_auc": 0.283014,
+      "roc_auc": 0.656028,
+      "mean_pred_prob": 0.453845,
+      "actual_delay_rate": 0.185456,
+      "min_prob": 0.045915,
+      "max_prob": 0.917763,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_lower": 0.0,
+          "bin_upper": 0.1,
+          "count": 1622,
+          "mean_pred_prob": 0.084838,
+          "actual_delay_rate": 0.016646
+        },
+        {
+          "bin_index": 1,
+          "bin_lower": 0.1,
+          "bin_upper": 0.2,
+          "count": 70770,
+          "mean_pred_prob": 0.16464,
+          "actual_delay_rate": 0.05833
+        },
+        {
+          "bin_index": 2,
+          "bin_lower": 0.2,
+          "bin_upper": 0.3,
+          "count": 173735,
+          "mean_pred_prob": 0.253861,
+          "actual_delay_rate": 0.093009
+        },
+        {
+          "bin_index": 3,
+          "bin_lower": 0.3,
+          "bin_upper": 0.4,
+          "count": 234809,
+          "mean_pred_prob": 0.35043,
+          "actual_delay_rate": 0.130038
+        },
+        {
+          "bin_index": 4,
+          "bin_lower": 0.4,
+          "bin_upper": 0.5,
+          "count": 219541,
+          "mean_pred_prob": 0.448453,
+          "actual_delay_rate": 0.180221
+        },
+        {
+          "bin_index": 5,
+          "bin_lower": 0.5,
+          "bin_upper": 0.6,
+          "count": 189001,
+          "mean_pred_prob": 0.549194,
+          "actual_delay_rate": 0.227369
+        },
+        {
+          "bin_index": 6,
+          "bin_lower": 0.6,
+          "bin_upper": 0.7,
+          "count": 165655,
+          "mean_pred_prob": 0.64777,
+          "actual_delay_rate": 0.279484
+        },
+        {
+          "bin_index": 7,
+          "bin_lower": 0.7,
+          "bin_upper": 0.8,
+          "count": 92164,
+          "mean_pred_prob": 0.741085,
+          "actual_delay_rate": 0.33372
+        },
+        {
+          "bin_index": 8,
+          "bin_lower": 0.8,
+          "bin_upper": 0.9,
+          "count": 12586,
+          "mean_pred_prob": 0.823379,
+          "actual_delay_rate": 0.37065
+        },
+        {
+          "bin_index": 9,
+          "bin_lower": 0.9,
+          "bin_upper": 1.0,
+          "count": 15,
+          "mean_pred_prob": 0.905772,
+          "actual_delay_rate": 0.2
+        }
+      ]
+    },
+    {
+      "method": "Platt Scaling (sigmoid)",
+      "brier_score": 0.150047,
+      "ece_10_bins": 0.045899,
+      "pr_auc": 0.283014,
+      "roc_auc": 0.656028,
+      "mean_pred_prob": 0.222044,
+      "actual_delay_rate": 0.185456,
+      "min_prob": 0.007401,
+      "max_prob": 0.846995,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_lower": 0.0,
+          "bin_upper": 0.1,
+          "count": 264533,
+          "mean_pred_prob": 0.066627,
+          "actual_delay_rate": 0.084311
+        },
+        {
+          "bin_index": 1,
+          "bin_lower": 0.1,
+          "bin_upper": 0.2,
+          "count": 363869,
+          "mean_pred_prob": 0.145892,
+          "actual_delay_rate": 0.147875
+        },
+        {
+          "bin_index": 2,
+          "bin_lower": 0.2,
+          "bin_upper": 0.3,
+          "count": 215953,
+          "mean_pred_prob": 0.246279,
+          "actual_delay_rate": 0.213676
+        },
+        {
+          "bin_index": 3,
+          "bin_lower": 0.3,
+          "bin_upper": 0.4,
+          "count": 151883,
+          "mean_pred_prob": 0.347169,
+          "actual_delay_rate": 0.264539
+        },
+        {
+          "bin_index": 4,
+          "bin_lower": 0.4,
+          "bin_upper": 0.5,
+          "count": 98662,
+          "mean_pred_prob": 0.445508,
+          "actual_delay_rate": 0.302619
+        },
+        {
+          "bin_index": 5,
+          "bin_lower": 0.5,
+          "bin_upper": 0.6,
+          "count": 48462,
+          "mean_pred_prob": 0.542432,
+          "actual_delay_rate": 0.345074
+        },
+        {
+          "bin_index": 6,
+          "bin_lower": 0.6,
+          "bin_upper": 0.7,
+          "count": 14747,
+          "mean_pred_prob": 0.635982,
+          "actual_delay_rate": 0.370855
+        },
+        {
+          "bin_index": 7,
+          "bin_lower": 0.7,
+          "bin_upper": 0.8,
+          "count": 1757,
+          "mean_pred_prob": 0.727302,
+          "actual_delay_rate": 0.354013
+        },
+        {
+          "bin_index": 8,
+          "bin_lower": 0.8,
+          "bin_upper": 0.9,
+          "count": 32,
+          "mean_pred_prob": 0.81274,
+          "actual_delay_rate": 0.1875
+        },
+        {
+          "bin_index": 9,
+          "bin_lower": 0.9,
+          "bin_upper": 1.0,
+          "count": 0,
+          "mean_pred_prob": null,
+          "actual_delay_rate": null
+        }
+      ]
+    },
+    {
+      "method": "Isotonic Regression",
+      "brier_score": 0.150487,
+      "ece_10_bins": 0.04281,
+      "pr_auc": 0.281594,
+      "roc_auc": 0.655952,
+      "mean_pred_prob": 0.221151,
+      "actual_delay_rate": 0.185456,
+      "min_prob": 0.0,
+      "max_prob": 1.0,
+      "bins": [
+        {
+          "bin_index": 0,
+          "bin_lower": 0.0,
+          "bin_upper": 0.1,
+          "count": 268573,
+          "mean_pred_prob": 0.06941,
+          "actual_delay_rate": 0.084774
+        },
+        {
+          "bin_index": 1,
+          "bin_lower": 0.1,
+          "bin_upper": 0.2,
+          "count": 374039,
+          "mean_pred_prob": 0.152733,
+          "actual_delay_rate": 0.150118
+        },
+        {
+          "bin_index": 2,
+          "bin_lower": 0.2,
+          "bin_upper": 0.3,
+          "count": 234345,
+          "mean_pred_prob": 0.250344,
+          "actual_delay_rate": 0.218835
+        },
+        {
+          "bin_index": 3,
+          "bin_lower": 0.3,
+          "bin_upper": 0.4,
+          "count": 125876,
+          "mean_pred_prob": 0.338082,
+          "actual_delay_rate": 0.270909
+        },
+        {
+          "bin_index": 4,
+          "bin_lower": 0.4,
+          "bin_upper": 0.5,
+          "count": 84656,
+          "mean_pred_prob": 0.431281,
+          "actual_delay_rate": 0.302176
+        },
+        {
+          "bin_index": 5,
+          "bin_lower": 0.5,
+          "bin_upper": 0.6,
+          "count": 43393,
+          "mean_pred_prob": 0.533264,
+          "actual_delay_rate": 0.336667
+        },
+        {
+          "bin_index": 6,
+          "bin_lower": 0.6,
+          "bin_upper": 0.7,
+          "count": 20976,
+          "mean_pred_prob": 0.648843,
+          "actual_delay_rate": 0.365942
+        },
+        {
+          "bin_index": 7,
+          "bin_lower": 0.7,
+          "bin_upper": 0.8,
+          "count": 4682,
+          "mean_pred_prob": 0.733081,
+          "actual_delay_rate": 0.374199
+        },
+        {
+          "bin_index": 8,
+          "bin_lower": 0.8,
+          "bin_upper": 0.9,
+          "count": 2539,
+          "mean_pred_prob": 0.812981,
+          "actual_delay_rate": 0.358803
+        },
+        {
+          "bin_index": 9,
+          "bin_lower": 0.9,
+          "bin_upper": 1.0,
+          "count": 819,
+          "mean_pred_prob": 0.931564,
+          "actual_delay_rate": 0.340659
+        }
+      ]
+    }
+  ],
+  "permutation_importance": {
+    "val_sample_rows": 100000,
+    "n_repeats": 5,
+    "scoring": "average_precision",
+    "runtime_sec": 19.72,
+    "features": [
+      {
+        "feature": "crs_dep_sin",
+        "importance_mean": 0.033815,
+        "importance_std": 0.000957
+      },
+      {
+        "feature": "airline_origin_te",
+        "importance_mean": 0.015915,
+        "importance_std": 0.000908
+      },
+      {
+        "feature": "dest_te",
+        "importance_mean": 0.012885,
+        "importance_std": 0.000493
+      },
+      {
+        "feature": "DayOfWeek",
+        "importance_mean": 0.011304,
+        "importance_std": 0.000489
+      },
+      {
+        "feature": "crs_arr_cos",
+        "importance_mean": 0.011278,
+        "importance_std": 0.000655
+      },
+      {
+        "feature": "airline_te",
+        "importance_mean": 0.008533,
+        "importance_std": 0.00036
+      },
+      {
+        "feature": "crs_arr_sin",
+        "importance_mean": 0.006392,
+        "importance_std": 0.000295
+      },
+      {
+        "feature": "Distance",
+        "importance_mean": 0.002487,
+        "importance_std": 0.000262
+      },
+      {
+        "feature": "crs_dep_cos",
+        "importance_mean": 0.001917,
+        "importance_std": 0.000111
+      },
+      {
+        "feature": "origin_te",
+        "importance_mean": 0.001413,
+        "importance_std": 0.000197
+      },
+      {
+        "feature": "dep_hour",
+        "importance_mean": 0.000922,
+        "importance_std": 0.000103
+      },
+      {
+        "feature": "Month",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "is_weekend",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "month_sin",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "month_cos",
+        "importance_mean": -0.000615,
+        "importance_std": 0.000237
+      },
+      {
+        "feature": "DayofMonth",
+        "importance_mean": -0.010292,
+        "importance_std": 0.000583
+      }
+    ]
+  },
+  "figures": {
+    "calibration_comparison": "reports/figures/a4_calibration_comparison.png",
+    "feature_importance": "reports/figures/a4_feature_importance.png"
+  }
+}

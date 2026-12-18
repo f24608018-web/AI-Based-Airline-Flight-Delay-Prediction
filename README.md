@@ -38,15 +38,36 @@ AI-Based-Airline-Flight-Delay-Prediction/
 │   │   ├── fig1_delayed_vs_ontime.png
 │   │   ├── fig2_avg_delay_by_airline.png
 │   │   ├── fig3_delay_by_departure_hour.png
-│   │   └── fig4_arrival_delay_distribution.png
+│   │   ├── fig4_arrival_delay_distribution.png
+│   │   ├── a4_confusion_matrices.png
+│   │   ├── a4_pr_roc_curves.png
+│   │   ├── a4_calibration_curve.png
+│   │   ├── a4_error_by_hour_airline.png
+│   │   ├── a4_calibration_comparison.png
+│   │   └── a4_feature_importance.png
 │   ├── problem_formulation.md           # Objectives, scope, assumptions (`ArrDelay >= 15`), risks
 │   ├── stakeholder_analysis.md          # Stakeholder map, conflict matrix, ethics & bias
 │   ├── data_sources.md                  # 2025 BTS schema, planned NOAA weather, sample fixture
 │   ├── data_quality_report.md           # Dataset inspection & quality assessment
-│   └── additional_analysis.md           # Independent 2025 BTS CLI findings & summary tables
+│   ├── additional_analysis.md           # Independent 2025 BTS CLI findings & summary tables
+│   ├── data_preparation.md              # Assignment 4 temporal split, leakage & feature engineering
+│   ├── modeling_results.md              # Assignment 4 validation results, error analysis & calibration
+│   ├── preprocess_summary.json          # Machine-readable preprocessing & split audit
+│   ├── model_comparison.json            # Baseline & HGB tuning validation metrics
+│   ├── error_analysis_summary.json      # Slice diagnostics & confusion matrices
+│   └── enhancements_summary.json        # Platt/Isotonic calibration & permutation importance
 ├── src/
 │   ├── data_profile.py                  # Automated dataset schema, missingness, duplicate & sanity profiler
-│   └── delay_analysis.py                # Delay rate/severity aggregations + standalone chart generator
+│   ├── delay_analysis.py                # Delay rate/severity aggregations + standalone chart generator
+│   ├── preprocess.py                    # Leak-free preprocessing, temporal splits & target encoding CLI
+│   ├── train_evaluate.py                # Baseline & HistGradientBoostingClassifier tuning CLI
+│   ├── error_analysis.py                # Validation confusion matrices, slice diagnostics & plots CLI
+│   └── enhance_model.py                 # Post-hoc Platt/Isotonic calibration & permutation importance CLI
+├── tests/
+│   ├── test_preprocess.py               # Unit, leakage, determinism & regression tests (Module 2)
+│   ├── test_train_evaluate.py           # Contract, determinism & baseline regression tests (Module 3)
+│   ├── test_error_analysis.py           # Artifact, conservation & metric sanity tests (Module 4)
+│   └── test_enhancements.py             # Calibration, importance & test-set holdout guard tests
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -56,7 +77,7 @@ AI-Based-Airline-Flight-Delay-Prediction/
 
 ## Environment Setup
 
-Requires **Python 3.10+**.
+Requires **Python 3.10+** (developed and verified on **Python 3.14.3** on macOS arm64; uses `scikit-learn`'s native `HistGradientBoostingClassifier` with built-in OpenMP support).
 
 1. **Clone the repository and switch to the active working branch:**
    ```bash
@@ -120,6 +141,30 @@ Run in order:
 1. [notebooks/assignment_3_data_inspection.ipynb](notebooks/assignment_3_data_inspection.ipynb)
 2. [notebooks/assignment_3_eda.ipynb](notebooks/assignment_3_eda.ipynb)
 
+### 3. Assignment 4 End-to-End Modeling & Verification Pipeline (`src/` + `tests/`)
+Run the Assignment 4 pipeline in exact sequential order from the repository root (note: the Nov–Dec 2025 holdout split in `data/processed/` remains strictly locked for Week 3 final evaluation):
+
+```bash
+# 1. Build leak-free temporal splits (Train Jan–Aug, Val Sep–Oct, Test Nov–Dec) + 16 features
+python src/preprocess.py --input-dir data/raw --output-dir data/processed
+#    Outputs: data/processed/{train,val,test}.parquet, encoders.joblib, reports/preprocess_summary.json
+
+# 2. Train reference baselines & tune HistGradientBoostingClassifier on Train -> Validation
+python src/train_evaluate.py
+#    Outputs: data/processed/best_hgb_model.joblib, val_predictions.parquet, reports/model_comparison.json
+
+# 3. Run Validation error analysis, slice diagnostics & 4 diagnostic 300 DPI plots
+python src/error_analysis.py
+#    Outputs: reports/error_analysis_summary.json, reports/figures/a4_{confusion_matrices,pr_roc_curves,calibration_curve,error_by_hour_airline}.png
+
+# 4. Run post-hoc Platt/Isotonic calibration (Train-tail fit) & 5-repeat permutation importance
+python src/enhance_model.py
+#    Outputs: data/processed/calibrators.joblib, reports/enhancements_summary.json, reports/figures/a4_{calibration_comparison,feature_importance}.png
+
+# 5. Execute the full automated pytest verification suite (unit, leakage, determinism, holdout guard)
+pytest -v tests/
+```
+
 ---
 
 ## Reports & Documentation
@@ -130,3 +175,5 @@ Run in order:
 - **[Data Quality Report](reports/data_quality_report.md)** — Comprehensive data quality audit across all 12 monthly 2025 BTS files (`bts_2025_01.csv`–`bts_2025_12.csv`, `7,001,619` rows).
 - **[Additional Exploratory Analysis](reports/additional_analysis.md)** — Full-year 2025 (`6,879,484` completed flights, `22.31%` delayed) and January 2025 single-month benchmark (`522,269` completed flights, `18.79%` delayed) CLI metrics and carrier/hourly/monthly tables.
 - **[Assignment 3 Final Report](reports/Assignment_3_Final_Report.md)** — Submission-ready consolidated Assignment 3 report (also exported as `.docx` and `.pdf`).
+- **[Assignment 4 Data Preparation](reports/data_preparation.md)** — Leak-free 2025 BTS preprocessing, chronological Train/Val/Test split audit, and 16-feature inventory.
+- **[Assignment 4 Modeling Results & Error Analysis](reports/modeling_results.md)** — Validation model comparison, threshold trade-offs, airline/hourly/volume-tier slice diagnostics, Platt/Isotonic calibration, and permutation feature importance.

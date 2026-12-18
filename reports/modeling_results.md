@@ -151,3 +151,44 @@ Every high-confidence False Negative is a 05:00–06:00 Hawaii inter-island depa
    - **NOAA Climate Data Online (CDO) Weather Join:** Merge origin and destination daily/hourly weather (precipitation, wind speed, visibility, thunderstorm flags) to resolve the clear-evening `EWR` False Positives and sudden-weather False Negatives.
    - **Schedule Congestion Features:** Engineer leak-free pre-departure traffic density features (e.g., number of scheduled departures/arrivals at `Origin` and `Dest` within ±1 hour of `CRSDepTime`/`CRSArrTime`).
    - **Final Holdout Evaluation:** Run one final, single-shot evaluation of the calibrated Week 3 model on the locked **Nov–Dec 2025 Test split** (`1,127,219` rows).
+
+---
+
+## 6. Post-Hoc Probability Calibration Results
+
+To correct the systematic upward probability shift introduced by `class_weight="balanced"` without leaking validation labels, both **Platt Scaling (`sigmoid`)** and **Isotonic Regression** were fit strictly on a chronological **500,000-row internal calibration holdout** from the tail of `train.parquet` (`2025-08-05` to `2025-08-31`, `21.65%` delayed) and evaluated on the full **Sep–Oct 2025 Validation set** (`1,159,898` rows, `18.55%` delayed).
+
+| Calibration Method | Brier Score | ECE (10 Bins) | PR-AUC | ROC-AUC | Mean Pred Prob | Actual Rate |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DummyClassifier (prior)` (Reference) | `0.1530` | `0.0437` | `0.1855` | `0.5000` | `0.2291` | `0.1855` |
+| Uncalibrated HGB (`class_weight="balanced"`) | `0.2242` | `0.2684` | `0.2830` | `0.6560` | `0.4538` | `0.1855` |
+| **Platt Scaling (`sigmoid`, Train-tail fit)** | **`0.1500`** | **`0.0459`** | **`0.2830`** | **`0.6560`** | **`0.2220`** | `0.1855` |
+| **Isotonic Regression (Train-tail fit)** | **`0.1505`** | **`0.0428`** | `0.2816` | `0.6560` | **`0.2212`** | `0.1855` |
+
+- **Key Result:** Both calibrators reduce Validation **Brier Score below the `0.1530` prior baseline** (`0.1500` for Platt, `0.1505` for Isotonic) and slash **ECE by 82.9%–84.0%** (from `0.2684` down to `0.0459` / `0.0428`).
+- **Platt vs. Isotonic Choice:** **Platt Scaling** is preferred for downstream operational use because it achieves the lowest Brier Score (`0.1500`) while strictly preserving HGB's exact ranking (`PR-AUC = 0.2830`, `ROC-AUC = 0.6560`), whereas Isotonic Regression introduces minor step-function ties (`PR-AUC = 0.2816`). The residual ~3.6-point gap between calibrated mean probability (`0.222`) and actual Sep–Oct delay rate (`0.1855`) reflects the real late-summer (`21.65%`) to autumn (`18.55%`) seasonal base-rate shift.
+
+![Calibration Comparison](figures/a4_calibration_comparison.png)
+*Figure 5: Reliability diagram (top) and probability density comparison (bottom) on Sep–Oct 2025 Validation showing Platt Scaling (`Brier = 0.1500`) and Isotonic Regression (`ECE = 0.0428`) aligning closely with the diagonal compared to uncalibrated balanced HGB (`Brier = 0.2242`).*
+
+---
+
+## 7. Feature Importance & Model Interpretability
+
+To audit which pre-departure signals actually drive ranking performance on unseen autumn flights, **5-repeat permutation feature importance** (`scoring="average_precision"`, `random_state=42`) was computed on a deterministic `100,000`-row sample of `val.parquet` across all 16 leak-free features.
+
+| Rank | Feature | Mean PR-AUC Drop | Std Dev | Interpretation |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | `crs_dep_sin` | `+0.0338` | `±0.0010` | Dominant diurnal propagation signal (morning vs. evening delay wave) |
+| 2 | `airline_origin_te` | `+0.0159` | `±0.0009` | Carrier-specific hub congestion & operational reliability |
+| 3 | `dest_te` | `+0.0129` | `±0.0005` | Destination airport arrival congestion (e.g., `EWR`, `ORD`, `ATL`) |
+| 4 | `DayOfWeek` | `+0.0113` | `±0.0005` | Weekly business/leisure travel demand cycle |
+| 5 | `crs_arr_cos` | `+0.0113` | `±0.0007` | Scheduled arrival bank timing & evening airspace saturation |
+| 6 | `airline_te` | `+0.0085` | `±0.0004` | Carrier-level baseline on-time performance |
+| 7 | `crs_arr_sin` | `+0.0064` | `±0.0003` | Complementary cyclical arrival-time component |
+| 8 | `Distance` | `+0.0025` | `±0.0003` | Route length & schedule padding buffer |
+
+- **Actionable Pruning Finding:** `DayofMonth` exhibits a **negative** permutation importance (`-0.0103 ± 0.0006`) on Sep–Oct Validation, indicating that tree splits on calendar day-of-month overfit specific Jan–Aug storm/holiday dates that do not recur on the same day numbers in autumn. Meanwhile, `Month` (`0.0000`), `month_sin` (`0.0000`), and `is_weekend` (`0.0000`, subsumed by `DayOfWeek`) contribute zero validation gain. Dropping `DayofMonth` and redundant calendar flags is a concrete, evidence-backed feature-pruning step for Week 3.
+
+![Permutation Feature Importance](figures/a4_feature_importance.png)
+*Figure 6: 5-repeat permutation feature importance (mean decrease in Validation PR-AUC with ±1 std error bars) across all 16 leak-free pre-departure features on `n = 100,000` Sep–Oct 2025 flights.*

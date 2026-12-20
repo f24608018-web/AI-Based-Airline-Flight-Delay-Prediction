@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "mode": "preprocessed",
+    "target": "IsDelayed (ArrDelay >= 15)",
+    "n_train": 4592366,
+    "n_val": 1159898,
+    "train_positive_rate": 0.22912916784071652,
+    "val_positive_rate": 0.18545596250704804,
+    "features": [
+      "Distance",
+      "Month",
+      "DayofMonth",
+      "DayOfWeek",
+      "is_weekend",
+      "month_sin",
+      "month_cos",
+      "dep_hour",
+      "crs_dep_sin",
+      "crs_dep_cos",
+      "crs_arr_sin",
+      "crs_arr_cos",
+      "origin_te",
+      "dest_te",
+      "airline_te",
+      "airline_origin_te"
+    ],
+    "random_state": 42,
+    "threshold": 0.5
+  },
+  "models": {
+    "dummy_prior": {
+      "pr_auc": 0.18545596250704804,
+      "roc_auc": 0.5,
+      "brier_score": 0.1529693973417492,
+      "precision_delayed": 0.0,
+      "recall_delayed": 0.0,
+      "f1_delayed": 0.0,
+      "threshold": 0.5,
+      "positive_rate_true": 0.18545596250704804,
+      "positive_rate_pred": 0.0,
+      "n_samples": 1159898,
+      "best_f1_threshold": 0.1,
+      "best_f1": 0.31288545230282294
+    },
+    "dummy_stratified": {
+      "pr_auc": 0.18555141732785077,
+      "roc_auc": 0.5003152396496273,
+      "brier_score": 0.3295031114804923,
+      "precision_delayed": 0.18587135540832211,
+      "recall_delayed": 0.2297940588536098,
+      "f1_delayed": 0.20551208601149148,
+      "threshold": 0.5,
+      "positive_rate_true": 0.18545596250704804,
+      "positive_rate_pred": 0.22928050569963912,
+      "n_samples": 1159898,
+      "best_f1_threshold": 0.1,
+      "best_f1": 0.20551208601149148
+    },
+    "logreg_balanced": {
+      "pr_auc": 0.2533313554014453,
+      "roc_auc": 0.6234846430517875,
+      "brier_score": 0.1801917185806745,
+      "precision_delayed": 0.27290955230427016,
+      "recall_delayed": 0.24297336246571521,
+      "f1_delayed": 0.2570728732194853,
+      "threshold": 0.5,
+      "positive_rate_true": 0.18545596250704804,
+      "positive_rate_pred": 0.16511279440088697,
+      "n_samples": 1159898,
+      "best_f1_threshold": 0.35,
+      "best_f1": 0.35529058755229104
+    }
+  }
+}

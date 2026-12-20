@@ -2,7 +2,8 @@
 
 **Project:** AI-Based Airline Flight Delay Prediction  
 **Module:** Assignment 4 — Task 3 (Technique Comparison & Formal References)  
-**Author:** Dua / Person 2 (`dua-design-docs`)  
+**Author:** Dua Wahab Khan (F24608017 / Dua-Codes / f24608017-dot)  
+**Modeling & Calibration Partner:** Ammad Hassan Khan Baloch (F24608018 / f24608018-web)  
 **Project Contract:** Target `IsDelayed = (ArrDelay >= 15)` | 16 Pre-Departure Features | `random_state = 42`
 
 ---
@@ -22,7 +23,7 @@ All candidate models are evaluated on the identical 16-feature pre-departure sch
 | **Calibration Characteristics** | `prior` is perfectly calibrated to train prevalence (Brier $\approx p(1-p)$) with zero discrimination (ROC-AUC $= 0.50$) | Raw `class_weight="balanced"` shifts predicted probabilities upward (inflating Brier score); requires threshold tuning or Platt re-calibration | Strong ranking (PR-AUC / ROC-AUC); raw tree-ensemble margins can be slightly under- or over-confident in tails, benefiting from **Platt / Sigmoid calibration** |
 | **Key Strengths** | Establishes irreducible chance floor (PR-AUC $\approx$ prevalence, ROC-AUC $= 0.50$) to verify real signal | Fast, deterministic, low-variance linear benchmark; cleanly exposes linear time-of-day and target-encoding signal | Best tabular accuracy/PR-AUC on mixed calendar, cyclical, and target-encoded features; native missing-value handling; zero external C/OpenMP library dependencies |
 | **Key Limitations** | Zero predictive utility for operational decisions | Cannot capture non-linear diurnal curves (e.g., `05:00` trough → `20:00` peak → `23:00` drop) or carrier-by-hour interactions | Higher hyperparameter complexity (`learning_rate`, `max_leaf_nodes`, `min_samples_leaf`, `l2_regularization`); slower inference than linear models |
-| **Role in Assignment 4** | **Baseline Floor** (`src/baseline_models.py`) | **Linear Parametric Benchmark** (`src/baseline_models.py`) | **Selected Primary Non-Linear Model** (tuned + Platt-calibrated by Person 1) |
+| **Role in Assignment 4** | **Baseline Floor** (`src/baseline_models.py`, `src/train_evaluate.py`) | **Linear Parametric Benchmark** (`src/baseline_models.py`, `src/train_evaluate.py`) | **Selected Primary Non-Linear Model** (tuned + Platt-calibrated by Ammad Hassan Khan Baloch (`F24608018`)) |
 
 ---
 

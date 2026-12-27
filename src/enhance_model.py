@@ -219,12 +219,13 @@ def plot_feature_importance(imp_rows: list[dict[str, Any]], out_path: Path) -> N
     )
 
     max_val = max(m + s for m, s in zip(means, stds))
-    ax.set_xlim(min(0.0, min(means) - 0.002), max_val * 1.18)
+    right_lim = max(max_val * 1.18, 0.01)
+    ax.set_xlim(min(0.0, min(means) - 0.002), right_lim)
     ax.grid(True, axis="x", alpha=0.6)
 
     for idx, (m, s) in enumerate(zip(means, stds)):
         ax.text(
-            max(m, 0.0) + s + max_val * 0.015,
+            max(m, 0.0) + s + right_lim * 0.012,
             idx,
             f"{m:.4f} ± {s:.4f}",
             va="center",
@@ -257,9 +258,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     assert len(feature_cols) == 16
 
     # 1. Load internal chronological calibration holdout from tail of Train (last 500k rows)
-    print(f"Loading last {CAL_TRAIN_ROWS:,} rows of Train for chronological calibration fit...")
     train_df = pd.read_parquet(train_path, columns=feature_cols + [target_col, "meta_flight_date"])
-    cal_df = train_df.iloc[-CAL_TRAIN_ROWS:].copy()
+    cal_rows = min(CAL_TRAIN_ROWS, len(train_df))
+    print(f"Loading last {cal_rows:,} rows of Train for chronological calibration fit...")
+    cal_df = train_df.iloc[-cal_rows:].copy()
     cal_date_min = str(cal_df["meta_flight_date"].min())
     cal_date_max = str(cal_df["meta_flight_date"].max())
     X_cal = cal_df[feature_cols].to_numpy(dtype=np.float32, copy=True)
@@ -290,7 +292,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         {
             "platt": platt_clf,
             "isotonic": iso_reg,
-            "cal_train_rows": CAL_TRAIN_ROWS,
+            "cal_train_rows": cal_rows,
             "cal_date_range": [cal_date_min, cal_date_max],
             "random_state": RANDOM_STATE,
         },
@@ -326,9 +328,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     # 3. Permutation Feature Importance on deterministic 100k Validation sample
-    print(f"Computing permutation feature importance ({PERM_REPEATS} repeats on {PERM_VAL_SAMPLE:,} Val rows)...")
+    perm_rows = min(PERM_VAL_SAMPLE, len(y_val))
+    print(f"Computing permutation feature importance ({PERM_REPEATS} repeats on {perm_rows:,} Val rows)...")
     rng = np.random.default_rng(RANDOM_STATE)
-    sample_idx = rng.choice(len(y_val), size=PERM_VAL_SAMPLE, replace=False)
+    sample_idx = rng.choice(len(y_val), size=perm_rows, replace=False)
     X_perm = X_val[sample_idx]
     y_perm = y_val[sample_idx]
     del X_val, y_val
@@ -367,14 +370,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "test_split_touched": False,
         "calibration_fit_slice": {
             "source": "train_tail_chronological",
-            "rows": CAL_TRAIN_ROWS,
+            "rows": cal_rows,
             "date_min": cal_date_min,
             "date_max": cal_date_max,
             "delay_rate": round(float(y_cal.mean()), 6),
         },
         "calibration_results_val": [uncal_res, platt_res, iso_res],
         "permutation_importance": {
-            "val_sample_rows": PERM_VAL_SAMPLE,
+            "val_sample_rows": perm_rows,
             "n_repeats": PERM_REPEATS,
             "scoring": "average_precision",
             "runtime_sec": round(float(t_perm), 2),

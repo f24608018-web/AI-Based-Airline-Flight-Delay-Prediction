@@ -265,7 +265,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for cfg in HGB_TUNING_GRID:
         t0 = time.perf_counter()
-        model = build_hgb_model(cfg, random_state=RANDOM_STATE)
+        cfg_run = dict(cfg)
+        if X_train.shape[0] < 400:
+            cfg_run["min_samples_leaf"] = min(cfg["min_samples_leaf"], max(1, X_train.shape[0] // 4))
+        model = build_hgb_model(cfg_run, random_state=RANDOM_STATE)
+        if X_train.shape[0] < 100:
+            model.set_params(early_stopping=False)
         model.fit(X_train, y_train)
         elapsed = time.perf_counter() - t0
 

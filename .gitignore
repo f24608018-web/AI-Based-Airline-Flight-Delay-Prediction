@@ -3,6 +3,8 @@ data/raw/*.csv
 data/raw/*.zip
 data/processed/*.csv
 data/processed/*.joblib
+data/processed/sample_run/
+reports/sample_run/
 *.parquet
 *.zip
 
